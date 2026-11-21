@@ -566,7 +566,8 @@
     const me = { name: (st.profile && st.profile.name) || 'Sen', me: true, xp: st.week.xp };
     // Test ligi (22.11.2026): Play'den kuran test kullanıcıları; sunucudan gelen bu haftanın listesi varsa demo yerine o
     const T = st.testLig && st.testLig.son;
-    if (T && T.hafta === ws && Array.isArray(T.rows)) {
+    if (T && T.hafta === ws && Array.isArray(T.rows) && st.testLig.rumuz) {
+      me.name = st.testLig.rumuz;
       const rows = T.rows.filter(r => !r.ben).map(r => ({ name: String(r.ad || '?'), xp: Math.max(0, +r.xp || 0) }));
       rows.push(me); rows.sort((a, b) => b.xp - a.xp);
       return { tier: TIERS[st.league.tier || 0], ilkHafta: !st.league.last, rows, gercek: true, daysLeft: Math.max(0, Math.ceil((ws + 7 * DAY - Date.now()) / DAY)) };

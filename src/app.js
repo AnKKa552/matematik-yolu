@@ -826,8 +826,8 @@
     return `${topbar()}<div class="scroll"><div class="tiers">${E.TIERS.map((t, i) => `<div class="tier ${i === ti ? 'on' : i < ti ? 'past' : ''}"><span>${gems[i]}</span><small>${t}</small></div>`).join('')}</div>
       <div class="center" style="margin:6px 0 10px"><h2>${L.tier} Ligi</h2><div class="muted sm">Hafta bitimine ${L.daysLeft} gün · İlk 3 yükselir${L.ilkHafta ? '' : ', son 3 düşer'}</div></div>
       ${last ? `<div class="speech" style="margin-bottom:10px">Geçen hafta <b>${last.rank}.</b> oldun${last.to > last.from ? ' ve <b>' + E.TIERS[last.to] + ' Ligi</b>\'ne yükseldin! 🎉' : last.to < last.from ? '; bu hafta geri dönme zamanı! 💪' : '.'}</div>` : ''}
-      <div class="card" style="padding:8px">${L.rows.map((r, i) => `${i === 3 ? '<div class="zone up">▲ YÜKSELME BÖLGESİ ▲</div>' : ''}${i === 7 && !L.ilkHafta ? '<div class="zone down">▼ DÜŞME BÖLGESİ ▼</div>' : ''}<div class="lrow ${r.me ? 'me' : ''}"><div class="rk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="av" style="background:${colors[i % 10]}">${esc(r.name[0])}</div><div class="grow"><b>${esc(r.name)}</b>${r.demo ? ' <span class="muted sm">(demo)</span>' : ''}</div><b>${r.xp} XP</b></div>`).join('')}</div>
-      ${L.ilkHafta ? '<p class="center sm" style="font-weight:800">🌱 İlk haftan: bu hafta ligden düşmezsin. İlk 3\'e girersen yükselirsin!</p>' : ''}<p class="muted sm center">${srv ? 'Rakiplerin aynı ligdeki gerçek öğrenciler; sadece takma adları görünür.' : L.gercek ? '🧪 Test ligi: uygulamayı Play\'den kuran test kullanıcıları. Adın ve bu haftaki XP\'n onlara da görünür.' : 'Rakipler örnek (demo) öğrencilerdir.'}</p></div>${nav()}`;
+      ${tlSecKart()}<div class="card" style="padding:8px">${L.rows.map((r, i) => `${i === 3 ? '<div class="zone up">▲ YÜKSELME BÖLGESİ ▲</div>' : ''}${i === 7 && !L.ilkHafta ? '<div class="zone down">▼ DÜŞME BÖLGESİ ▼</div>' : ''}<div class="lrow ${r.me ? 'me' : ''}"><div class="rk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="av" style="background:${colors[i % 10]}">${L.gercek && tlEmoji(r.name) ? tlEmoji(r.name) : esc(r.name[0])}</div><div class="grow"><b>${esc(r.name)}</b>${r.demo ? ' <span class="muted sm">(demo)</span>' : ''}</div><b>${r.xp} XP</b></div>`).join('')}</div>
+      ${L.ilkHafta ? '<p class="center sm" style="font-weight:800">🌱 İlk haftan: bu hafta ligden düşmezsin. İlk 3\'e girersen yükselirsin!</p>' : ''}<p class="muted sm center">${srv ? 'Rakiplerin aynı ligdeki gerçek öğrenciler; sadece takma adları görünür.' : L.gercek ? '🧪 Test ligi: uygulamayı Play\'den kuran test kullanıcıları. Onlar seni yalnız rumuzunla ve bu haftaki XP\'nle görür.' : 'Rakipler örnek (demo) öğrencilerdir.'}</p>${L.gercek && tlAd() ? '<p class="center" style="margin:0"><button class="btn small ghost" data-act="tl-degis">✏️ Rumuzumu değiştir</button></p>' : ''}</div>${nav()}`;
   }
 
   function viewProfile() {
@@ -1425,12 +1425,18 @@
   /* ---------------- Test ligi (22.11.2026, proje sahibinin kararı) ----------------
      Play kapalı testindekiler birbirini görüp yarışsın. Yalnız Play'den kurulan uygulama katılır: Play uygulamayı açarken
      referrer «android-app://com.matematikyolu.app» olur, telefona bir kez not edilir. Web'den açan listeye girmez, listeyi görmez.
-     Sunucuya giden: rastgele cihaz numarası + gizli anahtar, çocuğun ilk adı, haftanın pazartesisi, bu haftaki XP.
-     Katılım otomatik (proje sahibi uyarıldıktan sonra seçti); veli Veli alanından kapatabilir, kapatınca satır silinir. */
+     Çocuk ligde gerçek adıyla değil, hazır listeden seçtiği RUMUZLA görünür («Hızlı Kaplan»; 24 sıfat × 16 hayvan = 384).
+     Serbest metin yok; sunucu da yalnız bu listeyi kabul eder ve aynı rumuzu iki cihaza vermez («alinmis»).
+     Sunucuya giden: rastgele cihaz numarası + gizli anahtar, rumuz, haftanın pazartesisi, bu haftaki XP. Ad gitmez.
+     Katılım otomatik; veli Veli alanından kapatabilir, kapatınca satır silinir. */
+  const TL_SIFAT = ['Hızlı', 'Parlak', 'Cesur', 'Neşeli', 'Meraklı', 'Çevik', 'Sakin', 'Şanslı', 'Güçlü', 'Uçan', 'Minik', 'Kocaman', 'Gizemli', 'Altın', 'Gümüş', 'Mavi', 'Mor', 'Turuncu', 'Yeşil', 'Pembe', 'Kahraman', 'Bilge', 'Yıldız', 'Şimşek'];
+  const tlOner = () => { const o = new Set(), b = new Uint8Array(24); crypto.getRandomValues(b); for (let i = 0; o.size < 3 && i < 24; i += 2) o.add(TL_SIFAT[b[i] % TL_SIFAT.length] + ' ' + OY_HAYVAN[b[i + 1] % OY_HAYVAN.length][1]); return [...o]; };
+  const tlEmoji = (ad) => { const h = OY_HAYVAN.find(x => String(ad || '').split(' ')[1] === x[1]); return h ? h[2] : ''; };
   try { if (document.referrer.indexOf('android-app://com.matematikyolu.app') === 0) localStorage.setItem('my_play', '1'); } catch (e) { }
   const tlPlay = () => { try { return localStorage.getItem('my_play') === '1'; } catch (e) { return false; } };
-  const tlAd = () => { const a = ((A.st.profile && A.st.profile.name) || '').trim().split(/\s+/)[0] || ''; return /^[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]{2,12}$/.test(a) ? a : ''; };
-  const tlAcik = () => aileAyarli() && tlPlay() && !!A.st.profile && !(A.st.settings && A.st.settings.testLig === false) && !!tlAd();
+  const tlAd = () => (A.st.testLig && A.st.testLig.rumuz) || '';
+  const tlKatilabilir = () => aileAyarli() && tlPlay() && !!A.st.profile && !(A.st.settings && A.st.settings.testLig === false);
+  const tlAcik = () => tlKatilabilir() && !!tlAd();
   const tlHafta = (ws) => { const d = new Date(ws); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   let tlSon = 0, tlYolda = false;
   async function tlGonder(zorla) {
@@ -1440,6 +1446,7 @@
       const t = A.st.testLig || (A.st.testLig = {}); if (!t.cihaz) { t.cihaz = epostaRastgele(16); t.gizli = epostaRastgele(24); }
       const ws = A.st.week.start;
       const r = await rpc('test_lig_kaydet', { p_cihaz: t.cihaz, p_gizli: t.gizli, p_ad: tlAd(), p_hafta: tlHafta(ws), p_xp: Math.max(0, A.st.week.xp | 0) });
+      if (r && r.hata === 'alinmis' && A.st.testLig === t) { delete t.rumuz; A.tlOneri = tlOner(); E.save(A.st); toast('Bu rumuzu başka biri almış. Başka bir tane seç! 🙂'); if (A.tab === 'lig' && A.view === 'home') render(); }
       if (r && r.ok && Array.isArray(r.liste) && A.st.testLig === t) {
         t.son = { hafta: ws, rows: r.liste.slice(0, 50).map(x => ({ ad: String((x && x.ad) || '?').slice(0, 12), xp: Math.max(0, (x && x.xp) | 0), ben: !!(x && x.ben) })) };
         E.save(A.st); if (A.tab === 'lig' && A.view === 'home' && !A.modal) render();
@@ -1454,8 +1461,15 @@
   function testLigKart() {
     if (!tlPlay() || !aileAyarli()) return '';
     const acik = !(A.st.settings && A.st.settings.testLig === false);
-    return `<div class="card" style="margin-top:12px"><b>🏆 Test ligi</b><p class="sm" style="margin:6px 0">${acik ? `Çocuğunuzun ilk adı (<b>${esc(tlAd() || '—')}</b>) ve bu haftaki XP'si, Play kapalı testindeki diğer oyunculara Lig sekmesinde görünür. Başka bilgi paylaşılmaz.` : 'Kapalı. Lig sekmesinde örnek (demo) rakipler görünür.'}</p>
+    return `<div class="card" style="margin-top:12px"><b>🏆 Test ligi</b><p class="sm" style="margin:6px 0">${acik ? `Play kapalı testindeki çocuklar Lig sekmesinde birbirini görür. Çocuğunuz gerçek adıyla değil, hazır listeden seçtiği rumuzla görünür${tlAd() ? ` (<b>${esc(tlAd())}</b>)` : ''}; yanında yalnız bu haftaki XP'si yazar.` : 'Kapalı. Lig sekmesinde örnek (demo) rakipler görünür.'}</p>
       <button class="btn small ${acik ? 'ghost' : ''}" data-act="${acik ? 'tl-kapat' : 'tl-ac'}">${acik ? 'Test liginden çık' : 'Test ligine katıl'}</button></div>`;
+  }
+  function tlSecKart() {
+    if (!tlKatilabilir() || tlAd()) return '';
+    const o = A.tlOneri || (A.tlOneri = tlOner());
+    return `<div class="card" style="margin-bottom:12px;text-align:center"><b>🏆 Test ligine hoş geldin!</b><p class="sm" style="margin:6px 0 10px">Diğer test oyuncularıyla yarışacaksın. Ligde seni bu rumuzla görecekler, birini seç:</p>
+      <div class="list">${o.map(x => `<button class="btn ghost" data-act="tl-sec" data-v="${esc(x)}">${tlEmoji(x)} ${esc(x)}</button>`).join('')}</div>
+      <button class="btn small ghost" style="margin-top:8px" data-act="tl-yeni">🔄 Başka öneriler</button><p class="muted sm" style="margin:8px 0 0">Gerçek adın ligde görünmez.</p></div>`;
   }
   const epostaKimlik = () => { if (!A.st.eposta || !A.st.eposta.cihaz) A.st.eposta = { cihaz: epostaRastgele(18), gizli: epostaRastgele(24) }; return A.st.eposta; };
   // Veli alanı açılınca bir kez: fonksiyon kurulu mu, adres onaylandı mı?
@@ -2397,6 +2411,9 @@
       case 'eposta-sil': { const e = A.st.eposta; if (e && e.cihaz) epostaCagir({ is: 'sil', cihaz: e.cihaz, gizli: e.gizli }).catch(() => { }); delete A.st.eposta; A.epostaDegis = false; E.save(A.st); render(); toast('Raporlar durduruldu, adresiniz silindi.'); break; }
       case 'reset-yes': if (pilotAcik()) pilotAyril(true); if (A.st.testLig && A.st.testLig.cihaz && aileAyarli()) rpc('test_lig_sil', { p_cihaz: A.st.testLig.cihaz, p_gizli: A.st.testLig.gizli }).catch(() => { }); if (A.st.eposta && A.st.eposta.durum && aileAyarli()) epostaCagir({ is: 'sil', cihaz: A.st.eposta.cihaz, gizli: A.st.eposta.gizli }).catch(() => { }); A.modal = null; pilotKuyrukYaz([]); A.st = E.reset(); A.onb = { step: 0, data: {} }; A.tab = 'yol'; A.view = 'home'; A.veliAcik = false; A.secici = !!A.st.profile && E.profiller().liste.length > 1; render(); break;
       case 'tl-kapat': tlKapat(); break;
+      case 'tl-sec': { const t = A.st.testLig || (A.st.testLig = {}); t.rumuz = v; A.tlOneri = null; E.save(A.st); render(); tlGonder(true); break; }
+      case 'tl-yeni': A.tlOneri = tlOner(); render(); break;
+      case 'tl-degis': if (A.st.testLig) delete A.st.testLig.rumuz; A.tlOneri = tlOner(); E.save(A.st); render(); break;
       case 'tl-ac': if (A.st.settings) delete A.st.settings.testLig; E.save(A.st); render(); tlGonder(true); toast('Test ligine katıldınız.'); break;
       case 'copy': try { navigator.clipboard.writeText(E.parentReport(A.st).text).then(() => toast('Rapor kopyalandı ✓'), () => toast('Kopyalanamadı')); } catch (e) { toast('Kopyalanamadı'); } break;
       case 'edit-profile': A.veliDuzenle = true; render(); break;

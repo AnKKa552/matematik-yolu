@@ -252,12 +252,13 @@ Proje sahibi Cloudflare'in açık kaynak `security-audit-skill` becerisini (gith
 - Yeni bir anon RPC ya da edge function eklerken: girdiyi sunucuda biçimle sınırla, sayaçları satır kilidiyle ya da tek UPDATE ile artır, kişi başı sınır genel bütçeden küçük olsun, istemciye dönen her alanı ekranda `esc()` ile yaz.
 
 ### 3.9b Test ligi (22.11.2026, proje sahibinin kararı)
-Play kapalı testindekiler Lig sekmesinde birbirini görüp yarışsın diye. **Proje sahibi, §1-6 ve §7'deki «takma ad zorunlu» kuralı ile gizlilik beyanıyla çeliştiği hatırlatıldıktan sonra katılımın otomatik olmasını ve çocuğun kendi adının görünmesini seçti.** Ajan kapsamı yalnız Play'den kurulan uygulamaya daralttı.
+Play kapalı testindekiler Lig sekmesinde birbirini görüp yarışsın diye. Önce çocuğun ilk adıyla kuruldu; aynı gün proje sahibi **rumuzu zorunlu** yaptı (ad sunucuya hiç gitmeden, 0 satırken değişti). Katılım otomatik; kapsam yalnız Play'den kurulan uygulama.
 - **Kim katılır:** yalnız Play'den kurulan uygulama: Play uygulamayı açarken `document.referrer` `android-app://com.matematikyolu.app` olur, telefona `localStorage.my_play = 1` yazılır (`tlPlay`). Web'den açan hiçbir şey göndermez, listeyi görmez. Veli Veli alanındaki «🏆 Test ligi» kartından çıkar (`st.settings.testLig = false`, sunucudaki satır silinir) ya da yeniden katılır.
-- **Giden:** rastgele cihaz numarası + gizli anahtar (`st.testLig = {cihaz, gizli, son}`, kardeş başına ayrı, bulut yedeğine girmez), adın **ilk kelimesi** (`tlAd`, yalnız harf, 2–12), haftanın pazartesisi, bu haftaki XP. Gönderim: açılıştan 5 sn sonra, ders sonunda, Lig sekmesi açılınca ve geri dönünce (3 dk'da bir).
+- **Rumuz:** Lig sekmesinde «🏆 Test ligine hoş geldin» kartı 3 öneri sunar (`tlSecKart`, `tlOner`; 🔄 başka öneriler), çocuk birini seçer: `TL_SIFAT` (24) × `OY_HAYVAN` (16) = 384, örn. «Hızlı Kaplan»; avatar hayvan simgesi. **Serbest metin yok**; sunucu yalnız bu listeyi kabul eder (`test_lig_rumuz_gecerli`) ve aynı rumuzu iki cihaza vermez (tekil dizin, `alinmis` → telefon rumuzu bırakır, yeni öneri). «✏️ Rumuzumu değiştir». Rumuz seçilmeden hiçbir şey gönderilmez. Listeler değişirse app.js ile SQL birlikte güncellenmeli.
+- **Giden:** rastgele cihaz numarası + gizli anahtar (`st.testLig = {cihaz, gizli, rumuz, son}`, kardeş başına ayrı, bulut yedeğine girmez), rumuz, haftanın pazartesisi, bu haftaki XP. **Ad gitmez.** Gönderim: açılıştan 5 sn sonra, ders sonunda, Lig sekmesi açılınca ve geri dönünce (3 dk'da bir).
 - **Lig:** sunucudan gelen bu haftanın listesi `st.testLig.son` içinde; `E.league` liste varsa demo yerine gerçek oyuncuları verir (az kişiyse demo karışmaz), haftalık yükselme/düşme aynı kuralla gerçek sıradan hesaplanır. Gelen adlar `esc()` ile yazılır.
 - **Sunucu:** `sunucu/supabase/test_lig.sql` (tablo `test_lig`, RLS açık politika yok; `test_lig_kaydet` biçim, hafta (İstanbul pazartesi ±1 gün), XP ≤ 10 000, ağ başına günde 600, gizli anahtar özeti denetler; `test_lig_liste` yalnız içeriden) + `test_lig_silme.sql` (`test_lig_sil`, pg_cron `test-lig-temizle` 60 gün). İkisi de kurulu (22.11.2026), işlem içinde denendi.
-- **Gizlilik:** politika §3.5, Çocuklar sayfası ve veri-sil §6 güncellendi. **Play «Veri güvenliği» formu güncellenmeli** (Kişisel bilgi → Ad: toplanıyor, uygulama işlevi; diğer kullanıcılara görünür). KVKK hukukçusuna gösterilmeli. Kapalı test bitince bu özellik yeniden değerlendirilmeli.
+- **Gizlilik:** politika §3.5, Çocuklar sayfası ve veri-sil §6 anlatıyor. Ad toplanmadığı için Play formunda «Ad» işaretlenmez; rastgele numara + XP'nin mevcut beyanla uyumu kontrol edilmeli. KVKK hukukçusuna gösterilmeli. Kapalı test bitince bu özellik yeniden değerlendirilmeli.
 - Test: `python3 test/e2e_testlig.py`.
 
 ### 3.10 İsimsiz soru istatistiği (06.11.2026, proje sahibinin isteği: "pilot şart değil, bağlanan herkes için")
@@ -611,7 +612,7 @@ test/e2e_mobil.py         ← zayıf telefon ölçümü, manzara geç yükleme, 
 test/e2e_erisim.py        ← axe-core ile erişilebilirlik (WCAG 2.1 AA), açık + koyu tema
 test/e2e_istat.py         ← isimsiz soru istatistiği: toplama, kimliksiz gönderim, kapatma (sahte sunucu)
 test/e2e_eposta.py        ← haftalık rapor e-postası: kart, doğrulama, yükleme, durdurma (sahte sunucu)
-test/e2e_testlig.py       ← test ligi: yalnız Play kurulumu, ilk ad, gerçek liste, kaçış, veli kapatınca silme (sahte sunucu)
+test/e2e_testlig.py       ← test ligi: yalnız Play kurulumu, rumuz seçimi, alınmış rumuz, gerçek liste, kaçış, veli kapatınca silme (sahte sunucu)
 test/e2e_yonetim.py       ← yönetim sayfası: giriş, kilit, panel, zararlı metin kaçışı, çerçeve koruması, şifre değiştirme
 test/e2e.py               ← telefon boyutunda uçtan uca tarayıcı testi (Playwright)
 ```
