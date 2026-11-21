@@ -251,6 +251,15 @@ Proje sahibi Cloudflare'in açık kaynak `security-audit-skill` becerisini (gith
 - **Hız (17.11.2026, `hiz_2026_11.sql`, canlıda):** 4 bağlantı sütununa dizin, eski giriş düzleminin 4 erişim kuralında `(select auth.uid())`, `yonetici_kayit`a birincil anahtar. Supabase performans denetiminde yalnız «kullanılmamış dizin» bilgileri kaldı (yeni dizinler, veri azken normal).
 - Yeni bir anon RPC ya da edge function eklerken: girdiyi sunucuda biçimle sınırla, sayaçları satır kilidiyle ya da tek UPDATE ile artır, kişi başı sınır genel bütçeden küçük olsun, istemciye dönen her alanı ekranda `esc()` ile yaz.
 
+### 3.9b Test ligi (22.11.2026, proje sahibinin kararı)
+Play kapalı testindekiler Lig sekmesinde birbirini görüp yarışsın diye. **Proje sahibi, §1-6 ve §7'deki «takma ad zorunlu» kuralı ile gizlilik beyanıyla çeliştiği hatırlatıldıktan sonra katılımın otomatik olmasını ve çocuğun kendi adının görünmesini seçti.** Ajan kapsamı yalnız Play'den kurulan uygulamaya daralttı.
+- **Kim katılır:** yalnız Play'den kurulan uygulama: Play uygulamayı açarken `document.referrer` `android-app://com.matematikyolu.app` olur, telefona `localStorage.my_play = 1` yazılır (`tlPlay`). Web'den açan hiçbir şey göndermez, listeyi görmez. Veli Veli alanındaki «🏆 Test ligi» kartından çıkar (`st.settings.testLig = false`, sunucudaki satır silinir) ya da yeniden katılır.
+- **Giden:** rastgele cihaz numarası + gizli anahtar (`st.testLig = {cihaz, gizli, son}`, kardeş başına ayrı, bulut yedeğine girmez), adın **ilk kelimesi** (`tlAd`, yalnız harf, 2–12), haftanın pazartesisi, bu haftaki XP. Gönderim: açılıştan 5 sn sonra, ders sonunda, Lig sekmesi açılınca ve geri dönünce (3 dk'da bir).
+- **Lig:** sunucudan gelen bu haftanın listesi `st.testLig.son` içinde; `E.league` liste varsa demo yerine gerçek oyuncuları verir (az kişiyse demo karışmaz), haftalık yükselme/düşme aynı kuralla gerçek sıradan hesaplanır. Gelen adlar `esc()` ile yazılır.
+- **Sunucu:** `sunucu/supabase/test_lig.sql` (tablo `test_lig`, RLS açık politika yok; `test_lig_kaydet` biçim, hafta (İstanbul pazartesi ±1 gün), XP ≤ 10 000, ağ başına günde 600, gizli anahtar özeti denetler; `test_lig_liste` yalnız içeriden) + `test_lig_silme.sql` (`test_lig_sil`, pg_cron `test-lig-temizle` 60 gün). İkisi de kurulu (22.11.2026), işlem içinde denendi.
+- **Gizlilik:** politika §3.5, Çocuklar sayfası ve veri-sil §6 güncellendi. **Play «Veri güvenliği» formu güncellenmeli** (Kişisel bilgi → Ad: toplanıyor, uygulama işlevi; diğer kullanıcılara görünür). KVKK hukukçusuna gösterilmeli. Kapalı test bitince bu özellik yeniden değerlendirilmeli.
+- Test: `python3 test/e2e_testlig.py`.
+
 ### 3.10 İsimsiz soru istatistiği (06.11.2026, proje sahibinin isteği: "pilot şart değil, bağlanan herkes için")
 Amaç: yazılımı geliştirmek için hangi soru kalıbında hata yapıldığını, nerede uzun düşünüldüğünü, hangi yanılgının sık olduğunu, dersin nerede bırakıldığını görmek. **Herkes için varsayılan açık**, ama kişiye bağlı değil (pilot kaydından farkı bu; pilot ayrıntılı ve onaylı olarak aynen sürer).
 - **Telefonda toplanır** (`istatCevap`, `istatOlay`, `istatGonder` in app.js; kova `localStorage.my_istat`, kardeşler ortak): her (mod, beceri, seviye, tür, kalıp) için cevap sayısı, ilk denemede doğru / ipucuyla / çözüm, toplam süre, süre dağılımı (<10 sn, 10–30, 30–60, 1–2 dk, 2 dk+), yanılgı sayıları; ders başına başlatma/bitirme/bırakma ve kaçıncı soruda bırakıldı. Kalıp = `pilotKalip` (sayısız metnin 8 haneli özeti) + okunabilir örnek metin (`E.kalipAnahtari`, uygulamanın ürettiği metin; çocuğun bilgisi asla soru metnine girmez).
@@ -602,6 +611,7 @@ test/e2e_mobil.py         ← zayıf telefon ölçümü, manzara geç yükleme, 
 test/e2e_erisim.py        ← axe-core ile erişilebilirlik (WCAG 2.1 AA), açık + koyu tema
 test/e2e_istat.py         ← isimsiz soru istatistiği: toplama, kimliksiz gönderim, kapatma (sahte sunucu)
 test/e2e_eposta.py        ← haftalık rapor e-postası: kart, doğrulama, yükleme, durdurma (sahte sunucu)
+test/e2e_testlig.py       ← test ligi: yalnız Play kurulumu, ilk ad, gerçek liste, kaçış, veli kapatınca silme (sahte sunucu)
 test/e2e_yonetim.py       ← yönetim sayfası: giriş, kilit, panel, zararlı metin kaçışı, çerçeve koruması, şifre değiştirme
 test/e2e.py               ← telefon boyutunda uçtan uca tarayıcı testi (Playwright)
 ```
@@ -654,7 +664,7 @@ test/e2e.py               ← telefon boyutunda uçtan uca tarayıcı testi (Pla
 ---
 
 ## 13. Ajanlar için çalışma kuralları
-- Bir değişiklikten sonra **her zaman**: `node test/test_generators.js` → `node test/test_plan.js` → `python3 build.py` → `python3 test/test_sahne.py` → (mümkünse) `python3 test/e2e.py`, `python3 test/e2e_aile.py`, `python3 test/e2e_pilot.py`, `python3 test/e2e_profil.py` `python3 test/e2e_eposta.py`, `python3 test/e2e_istat.py`, `python3 test/e2e_mobil.py`, `python3 test/e2e_erisim.py` ve `python3 test/e2e_yonetim.py`. (e2e artık depodaki güncel `dist/`i açar; 17.10.2026'ya kadar sabit bir yoldan eski bir kopyayı açıyordu.)
+- Bir değişiklikten sonra **her zaman**: `node test/test_generators.js` → `node test/test_plan.js` → `python3 build.py` → `python3 test/test_sahne.py` → (mümkünse) `python3 test/e2e.py`, `python3 test/e2e_aile.py`, `python3 test/e2e_pilot.py`, `python3 test/e2e_profil.py` `python3 test/e2e_eposta.py`, `python3 test/e2e_istat.py`, `python3 test/e2e_mobil.py`, `python3 test/e2e_erisim.py` ve `python3 test/e2e_yonetim.py`, `python3 test/e2e_testlig.py`. (e2e artık depodaki güncel `dist/`i açar; 17.10.2026'ya kadar sabit bir yoldan eski bir kopyayı açıyordu.)
 - Yeni dosya ekleme yerine mevcut yapıyı genişlet. Kütüphane eklemeden önce gerekçe yaz; tek dosya PWA yapısı korunur (Faz A).
 - Kullanıcıya görünen her metin Türkçe, 10–11 yaşa uygun, kısa cümleli. Teknik terimleri kitabın kullandığı adlarla yaz (bütünler, tümler, sıklık tablosu…).
 - Emin olmadığın bir bilgiyi (fiyat, mevzuat ayrıntısı, platform politikası) kesinmiş gibi yazma; "doğrulanmalı" diye işaretle.

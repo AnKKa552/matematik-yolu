@@ -5065,9 +5065,17 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
   E.league = (st, wsArg) => {
     const ws = wsArg || st.week.start, seed = (s) => { let x = Math.sin(s) * 10000; return x - Math.floor(x); };
     const names = ['Kuzey', 'Lina', 'Toprak', 'Masal', 'Atlas', 'İnci', 'Poyraz', 'Eylül', 'Bulut'];
+    const me = { name: (st.profile && st.profile.name) || 'Sen', me: true, xp: st.week.xp };
+    // Test ligi (22.11.2026): Play'den kuran test kullanıcıları; sunucudan gelen bu haftanın listesi varsa demo yerine o
+    const T = st.testLig && st.testLig.son;
+    if (T && T.hafta === ws && Array.isArray(T.rows)) {
+      const rows = T.rows.filter(r => !r.ben).map(r => ({ name: String(r.ad || '?'), xp: Math.max(0, +r.xp || 0) }));
+      rows.push(me); rows.sort((a, b) => b.xp - a.xp);
+      return { tier: TIERS[st.league.tier || 0], ilkHafta: !st.league.last, rows, gercek: true, daysLeft: Math.max(0, Math.ceil((ws + 7 * DAY - Date.now()) / DAY)) };
+    }
     const elapsed = Math.min(1, (Date.now() - ws) / (7 * DAY));
     const rows = names.map((n, i) => ({ name: n, demo: true, xp: Math.round((80 + seed(ws / 1e7 + i) * 520) * (0.08 + elapsed * 0.92)) })); // hafta başında rakipler de sıfıra yakın başlar
-    rows.push({ name: (st.profile && st.profile.name) || 'Sen', me: true, xp: st.week.xp });
+    rows.push(me);
     rows.sort((a, b) => b.xp - a.xp);
     return { tier: TIERS[st.league.tier || 0], ilkHafta: !st.league.last, rows, daysLeft: Math.max(0, Math.ceil((ws + 7 * DAY - Date.now()) / DAY)) };
   };
@@ -6107,7 +6115,7 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
       <div class="center" style="margin:6px 0 10px"><h2>${L.tier} Ligi</h2><div class="muted sm">Hafta bitimine ${L.daysLeft} gün · İlk 3 yükselir${L.ilkHafta ? '' : ', son 3 düşer'}</div></div>
       ${last ? `<div class="speech" style="margin-bottom:10px">Geçen hafta <b>${last.rank}.</b> oldun${last.to > last.from ? ' ve <b>' + E.TIERS[last.to] + ' Ligi</b>\'ne yükseldin! 🎉' : last.to < last.from ? '; bu hafta geri dönme zamanı! 💪' : '.'}</div>` : ''}
       <div class="card" style="padding:8px">${L.rows.map((r, i) => `${i === 3 ? '<div class="zone up">▲ YÜKSELME BÖLGESİ ▲</div>' : ''}${i === 7 && !L.ilkHafta ? '<div class="zone down">▼ DÜŞME BÖLGESİ ▼</div>' : ''}<div class="lrow ${r.me ? 'me' : ''}"><div class="rk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="av" style="background:${colors[i % 10]}">${esc(r.name[0])}</div><div class="grow"><b>${esc(r.name)}</b>${r.demo ? ' <span class="muted sm">(demo)</span>' : ''}</div><b>${r.xp} XP</b></div>`).join('')}</div>
-      ${L.ilkHafta ? '<p class="center sm" style="font-weight:800">🌱 İlk haftan: bu hafta ligden düşmezsin. İlk 3\'e girersen yükselirsin!</p>' : ''}<p class="muted sm center">${srv ? 'Rakiplerin aynı ligdeki gerçek öğrenciler; sadece takma adları görünür.' : 'Rakipler örnek (demo) öğrencilerdir. Bulut hesabı bağlanınca gerçek öğrencilerle eşleşirsin.'}</p></div>${nav()}`;
+      ${L.ilkHafta ? '<p class="center sm" style="font-weight:800">🌱 İlk haftan: bu hafta ligden düşmezsin. İlk 3\'e girersen yükselirsin!</p>' : ''}<p class="muted sm center">${srv ? 'Rakiplerin aynı ligdeki gerçek öğrenciler; sadece takma adları görünür.' : L.gercek ? '🧪 Test ligi: uygulamayı Play\'den kuran test kullanıcıları. Adın ve bu haftaki XP\'n onlara da görünür.' : 'Rakipler örnek (demo) öğrencilerdir.'}</p></div>${nav()}`;
   }
 
   function viewProfile() {
@@ -6236,7 +6244,7 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
   const aileKodTemiz = (k) => String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
   const aileKodGecerli = (k) => /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{16}$/.test(k);
   // Buluta giden kopya: veliye ait iletişim ve güvenlik bilgileri çıkarılır
-  const aileTemiz = (st) => { const c = JSON.parse(JSON.stringify(st)); delete c.veli; delete c.bildirim; delete c.aile; delete c.pilot; delete c.eposta;
+  const aileTemiz = (st) => { const c = JSON.parse(JSON.stringify(st)); delete c.veli; delete c.bildirim; delete c.aile; delete c.pilot; delete c.eposta; delete c.testLig;
     if (c.profile) { delete c.profile.parentName; delete c.profile.parentPhone; delete c.profile.parentEmail; delete c.profile.kvkk; } return c; };
   /* Buluttan gelen durum güvenilmez veridir (güvenlik denetimi 16.11.2026): şekli E.fresh() kalıbına uydurulur.
      Kalıpta sayı olan alan sayıya çevrilir (sayı değilse varsayılan), nesne beklenen yere nesne olmayan gelmez,
@@ -6266,7 +6274,7 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
     uzak = durumTemizle(uzak);
     A.st = Object.assign(E.fresh(), uzak);
     A.st.profile = Object.assign({}, uzak.profile || {}, { parentName: p.parentName, parentPhone: p.parentPhone, parentEmail: p.parentEmail, kvkk: p.kvkk });
-    if (yerel.veli) A.st.veli = yerel.veli; if (yerel.bildirim) A.st.bildirim = yerel.bildirim; if (yerel.pilot) A.st.pilot = yerel.pilot; else delete A.st.pilot; if (yerel.eposta) A.st.eposta = yerel.eposta; else delete A.st.eposta;
+    if (yerel.veli) A.st.veli = yerel.veli; if (yerel.bildirim) A.st.bildirim = yerel.bildirim; if (yerel.pilot) A.st.pilot = yerel.pilot; else delete A.st.pilot; if (yerel.eposta) A.st.eposta = yerel.eposta; else delete A.st.eposta; if (yerel.testLig) A.st.testLig = yerel.testLig; else delete A.st.testLig;
     A.st.aile = { kod, onay: (yerel.aile && yerel.aile.onay) || Date.now(), surum, son: Date.now(), kirli: false };
     E.save(A.st);
   }
@@ -6702,6 +6710,41 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
   const epostaAdres = () => MY_CONFIG.supabaseUrl + '/functions/v1/veli-eposta';
   const epostaCagir = (govde) => fetch(epostaAdres(), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: MY_CONFIG.anonKey }, body: JSON.stringify(govde) }).then(r => r.json());
   const epostaRastgele = (n) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  /* ---------------- Test ligi (22.11.2026, proje sahibinin kararı) ----------------
+     Play kapalı testindekiler birbirini görüp yarışsın. Yalnız Play'den kurulan uygulama katılır: Play uygulamayı açarken
+     referrer «android-app://com.matematikyolu.app» olur, telefona bir kez not edilir. Web'den açan listeye girmez, listeyi görmez.
+     Sunucuya giden: rastgele cihaz numarası + gizli anahtar, çocuğun ilk adı, haftanın pazartesisi, bu haftaki XP.
+     Katılım otomatik (proje sahibi uyarıldıktan sonra seçti); veli Veli alanından kapatabilir, kapatınca satır silinir. */
+  try { if (document.referrer.indexOf('android-app://com.matematikyolu.app') === 0) localStorage.setItem('my_play', '1'); } catch (e) { }
+  const tlPlay = () => { try { return localStorage.getItem('my_play') === '1'; } catch (e) { return false; } };
+  const tlAd = () => { const a = ((A.st.profile && A.st.profile.name) || '').trim().split(/\s+/)[0] || ''; return /^[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]{2,12}$/.test(a) ? a : ''; };
+  const tlAcik = () => aileAyarli() && tlPlay() && !!A.st.profile && !(A.st.settings && A.st.settings.testLig === false) && !!tlAd();
+  const tlHafta = (ws) => { const d = new Date(ws); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  let tlSon = 0, tlYolda = false;
+  async function tlGonder(zorla) {
+    if (!tlAcik() || tlYolda || (!zorla && Date.now() - tlSon < 3 * 60e3)) return;
+    tlYolda = true; tlSon = Date.now();
+    try {
+      const t = A.st.testLig || (A.st.testLig = {}); if (!t.cihaz) { t.cihaz = epostaRastgele(16); t.gizli = epostaRastgele(24); }
+      const ws = A.st.week.start;
+      const r = await rpc('test_lig_kaydet', { p_cihaz: t.cihaz, p_gizli: t.gizli, p_ad: tlAd(), p_hafta: tlHafta(ws), p_xp: Math.max(0, A.st.week.xp | 0) });
+      if (r && r.ok && Array.isArray(r.liste) && A.st.testLig === t) {
+        t.son = { hafta: ws, rows: r.liste.slice(0, 50).map(x => ({ ad: String((x && x.ad) || '?').slice(0, 12), xp: Math.max(0, (x && x.xp) | 0), ben: !!(x && x.ben) })) };
+        E.save(A.st); if (A.tab === 'lig' && A.view === 'home' && !A.modal) render();
+      }
+    } catch (e) { } finally { tlYolda = false; }
+  }
+  async function tlKapat() {
+    const t = A.st.testLig; A.st.settings.testLig = false; delete A.st.testLig; E.save(A.st); render();
+    if (t && t.cihaz) { try { await rpc('test_lig_sil', { p_cihaz: t.cihaz, p_gizli: t.gizli }); } catch (e) { } }
+    toast('Test liginden çıkıldı; adı listeden silindi.');
+  }
+  function testLigKart() {
+    if (!tlPlay() || !aileAyarli()) return '';
+    const acik = !(A.st.settings && A.st.settings.testLig === false);
+    return `<div class="card" style="margin-top:12px"><b>🏆 Test ligi</b><p class="sm" style="margin:6px 0">${acik ? `Çocuğunuzun ilk adı (<b>${esc(tlAd() || '—')}</b>) ve bu haftaki XP'si, Play kapalı testindeki diğer oyunculara Lig sekmesinde görünür. Başka bilgi paylaşılmaz.` : 'Kapalı. Lig sekmesinde örnek (demo) rakipler görünür.'}</p>
+      <button class="btn small ${acik ? 'ghost' : ''}" data-act="${acik ? 'tl-kapat' : 'tl-ac'}">${acik ? 'Test liginden çık' : 'Test ligine katıl'}</button></div>`;
+  }
   const epostaKimlik = () => { if (!A.st.eposta || !A.st.eposta.cihaz) A.st.eposta = { cihaz: epostaRastgele(18), gizli: epostaRastgele(24) }; return A.st.eposta; };
   // Veli alanı açılınca bir kez: fonksiyon kurulu mu, adres onaylandı mı?
   function epostaBak() {
@@ -6771,6 +6814,7 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
       ${izinKart()}
       ${aileKart()}
       ${pilotKart()}
+      ${testLigKart()}
       ${CL && CL.oturum ? cloudCard() : ''}
       ${bildirimKart()}
       ${A.veliDuzenle ? veliBilgiFormu(p) : `<div class="card" style="margin-top:14px"><b>Veli: ${esc(p.parentName || '—')}</b><div class="muted sm">📞 ${esc(p.parentPhone || 'telefon eklenmedi')} · ✉️ ${esc(p.parentEmail || 'e-posta eklenmedi')}</div><button class="btn ghost small" style="margin-top:10px" data-act="edit-profile">Bilgileri düzenle</button>
@@ -7506,7 +7550,7 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
     clearInterval(A.timer); stopVoice();
     if (A.ses.mode === 'placement') E.applyPlacement(A.st, A.ses);
     if (A.ses.mode === 'speed') A.st.speedBest = Math.max(A.st.speedBest, A.ses.correct);
-    A.result = E.finish(A.st, A.ses); bildirimDers(); pilotDers('ders_bitti'); setTimeout(() => epostaRaporYukle(), 2500); if (A.ses.mode === 'olcme' && A.st.olcme && A.st.olcme[A.ses.form]) { const o = A.st.olcme[A.ses.form]; pilot('test', { form: A.ses.form, n: o.n, dogru: o.dogru, sure: o.sure, beceri: Object.fromEntries(o.beceri) }); } if (!['placement', 'hazir', 'olcme'].includes(A.ses.mode)) { const h = hazine(); if (h.anahtar < HAZINE_ANAHTAR && !h.acildi) { h.anahtar++; setTimeout(() => toast(h.anahtar >= HAZINE_ANAHTAR ? '🗝️ Bütün anahtarlar tamam! Hazine sandığı haritada.' : `🗝️ Hazine anahtarı ${h.anahtar}/${HAZINE_ANAHTAR}`), 1200); } } A.dersSandik = A.result.sandik ? { n: A.result.sandik, dokun: 0, acik: false, od: sandikOdulleri(A.result.sandik, A.result.gemsWon, ['speed', 'placement', 'hazir'].includes(A.ses.mode) ? null : dersTemasi(A.ses), CIK_SANS[A.result.sandik]) } : null; A.endSteps = endAdimlari(A.result, A.ses); A.endStep = 0; save(); if (CL) CL.dersBitti(A.ses).then(() => { if (A.tab === 'lig' && A.view !== 'lesson') render(); }); A.view = 'end'; A.fb = null; render(); sfx.win(); confetti(); setTimeout(sayacBaslat, 60); if (!['placement', 'speed', 'hazir'].includes(A.ses.mode)) for (let i = 1; i <= yildizSayisi(A.result.acc); i++) setTimeout(() => tone(660 + 160 * i, .22, 'triangle'), 900 + i * 350 + 150); if (!['speed', 'placement'].includes(A.ses.mode)) sahneOyna('bitti'); setTimeout(() => piSay(A.ses && A.ses.mode === 'speed' ? 'rekor' : A.result.trophy && A.result.trophy.pass ? 'bolge_kupa' : A.result.quests && A.result.quests.got.length ? 'gorev' : 'bitti'), 500);
+    A.result = E.finish(A.st, A.ses); bildirimDers(); pilotDers('ders_bitti'); setTimeout(() => epostaRaporYukle(), 2500); setTimeout(() => tlGonder(true), 1800); if (A.ses.mode === 'olcme' && A.st.olcme && A.st.olcme[A.ses.form]) { const o = A.st.olcme[A.ses.form]; pilot('test', { form: A.ses.form, n: o.n, dogru: o.dogru, sure: o.sure, beceri: Object.fromEntries(o.beceri) }); } if (!['placement', 'hazir', 'olcme'].includes(A.ses.mode)) { const h = hazine(); if (h.anahtar < HAZINE_ANAHTAR && !h.acildi) { h.anahtar++; setTimeout(() => toast(h.anahtar >= HAZINE_ANAHTAR ? '🗝️ Bütün anahtarlar tamam! Hazine sandığı haritada.' : `🗝️ Hazine anahtarı ${h.anahtar}/${HAZINE_ANAHTAR}`), 1200); } } A.dersSandik = A.result.sandik ? { n: A.result.sandik, dokun: 0, acik: false, od: sandikOdulleri(A.result.sandik, A.result.gemsWon, ['speed', 'placement', 'hazir'].includes(A.ses.mode) ? null : dersTemasi(A.ses), CIK_SANS[A.result.sandik]) } : null; A.endSteps = endAdimlari(A.result, A.ses); A.endStep = 0; save(); if (CL) CL.dersBitti(A.ses).then(() => { if (A.tab === 'lig' && A.view !== 'lesson') render(); }); A.view = 'end'; A.fb = null; render(); sfx.win(); confetti(); setTimeout(sayacBaslat, 60); if (!['placement', 'speed', 'hazir'].includes(A.ses.mode)) for (let i = 1; i <= yildizSayisi(A.result.acc); i++) setTimeout(() => tone(660 + 160 * i, .22, 'triangle'), 900 + i * 350 + 150); if (!['speed', 'placement'].includes(A.ses.mode)) sahneOyna('bitti'); setTimeout(() => piSay(A.ses && A.ses.mode === 'speed' ? 'rekor' : A.result.trophy && A.result.trophy.pass ? 'bolge_kupa' : A.result.quests && A.result.quests.got.length ? 'gorev' : 'bitti'), 500);
     if (A.result.newBadges.length) setTimeout(sfx.badge, 700);
   }
 
@@ -7517,7 +7561,7 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
     const act = el.dataset.act, v = el.dataset.v;
     switch (act) {
       case 'ust': if (UST[v]) { sfx.tap(); toast(UST[v]()); } break;
-      case 'tab': if (v !== 'veli') { A.veliAcik = false; A.veliDuzenle = false; } A.tab = v; A.view = 'home'; sfx.tap(); render(); window.scrollTo(0, 0); break;
+      case 'tab': if (v !== 'veli') { A.veliAcik = false; A.veliDuzenle = false; } if (v === 'lig') tlGonder(false); A.tab = v; A.view = 'home'; sfx.tap(); render(); window.scrollTo(0, 0); break;
       case 'yer-git': sfx.tap(); haritaKaydir(null, true); break;
       case 'theme': A.theme = v; sfx.tap(); document.querySelectorAll('.bolge-atla .chip').forEach(c => c.classList.toggle('on', c.dataset.v === v)); haritaKaydir(v, true); setTimeout(() => { const k = document.querySelector(`#bolge-${v} .komsu`); if (k && komsuSay[v] === undefined) k.click(); }, 700); break;
       case 'node': A.modal = skillModal(v); render(); break;
@@ -7639,7 +7683,9 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
       case 'eposta-degis': A.epostaDegis = true; render(); break;
       case 'eposta-vazgec': A.epostaDegis = false; render(); break;
       case 'eposta-sil': { const e = A.st.eposta; if (e && e.cihaz) epostaCagir({ is: 'sil', cihaz: e.cihaz, gizli: e.gizli }).catch(() => { }); delete A.st.eposta; A.epostaDegis = false; E.save(A.st); render(); toast('Raporlar durduruldu, adresiniz silindi.'); break; }
-      case 'reset-yes': if (pilotAcik()) pilotAyril(true); if (A.st.eposta && A.st.eposta.durum && aileAyarli()) epostaCagir({ is: 'sil', cihaz: A.st.eposta.cihaz, gizli: A.st.eposta.gizli }).catch(() => { }); A.modal = null; pilotKuyrukYaz([]); A.st = E.reset(); A.onb = { step: 0, data: {} }; A.tab = 'yol'; A.view = 'home'; A.veliAcik = false; A.secici = !!A.st.profile && E.profiller().liste.length > 1; render(); break;
+      case 'reset-yes': if (pilotAcik()) pilotAyril(true); if (A.st.testLig && A.st.testLig.cihaz && aileAyarli()) rpc('test_lig_sil', { p_cihaz: A.st.testLig.cihaz, p_gizli: A.st.testLig.gizli }).catch(() => { }); if (A.st.eposta && A.st.eposta.durum && aileAyarli()) epostaCagir({ is: 'sil', cihaz: A.st.eposta.cihaz, gizli: A.st.eposta.gizli }).catch(() => { }); A.modal = null; pilotKuyrukYaz([]); A.st = E.reset(); A.onb = { step: 0, data: {} }; A.tab = 'yol'; A.view = 'home'; A.veliAcik = false; A.secici = !!A.st.profile && E.profiller().liste.length > 1; render(); break;
+      case 'tl-kapat': tlKapat(); break;
+      case 'tl-ac': if (A.st.settings) delete A.st.settings.testLig; E.save(A.st); render(); tlGonder(true); toast('Test ligine katıldınız.'); break;
       case 'copy': try { navigator.clipboard.writeText(E.parentReport(A.st).text).then(() => toast('Rapor kopyalandı ✓'), () => toast('Kopyalanamadı')); } catch (e) { toast('Kopyalanamadı'); } break;
       case 'edit-profile': A.veliDuzenle = true; render(); break;
       case 'veli-vazgec': A.veliDuzenle = false; render(); break;
@@ -7739,7 +7785,7 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
   // Seri koruyucu: açılışta ve uygulamaya geri dönülünce (gece yarısını geçtiyse) kendiliğinden kontrol edilir
   const seriBak = () => { try { const r = A.st.profile && E.seriKontrol(A.st); if (!r) return; save(); if (A.view !== 'lesson') render();
     setTimeout(() => toast(r.tip === 'korundu' ? `🧊 ${r.gun > 1 ? r.gun + ' gün' : 'Dün'} gelemedin; seri koruyucun serini korudu! Kalan koruyucu: ${r.kalan}` : '🌱 Yeni bir seri başlıyor! Konuların ve yıldızların yerinde duruyor. Bugün 1. gün olsun mu?'), 900); } catch (e) { } };
-  seriBak(); setTimeout(epostaRaporYukle, 3000); setTimeout(istatGonder, 6000); setTimeout(ziyaretSay, 4000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { seriBak(); aileKontrol(); pilotAcilis(); ziyaretSay(); } else { if (A.st.aile && A.st.aile.kirli) aileGonder(); pilotGonder(); istatGonder(); } });
+  seriBak(); setTimeout(epostaRaporYukle, 3000); setTimeout(istatGonder, 6000); setTimeout(ziyaretSay, 4000); setTimeout(() => tlGonder(true), 5000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { seriBak(); aileKontrol(); pilotAcilis(); ziyaretSay(); tlGonder(false); } else { if (A.st.aile && A.st.aile.kirli) aileGonder(); pilotGonder(); istatGonder(); } });
   // Kardeşler: yarım kalmış (adı girilmemiş) oyuncu kayıtlarını temizle; birden çok oyuncu varsa açılışta «Kim oynuyor?»
   { const p = E.profiller(); p.liste.filter(id => id !== p.aktif && !(E.profilOku(id) || {}).profile).forEach(id => E.profilSil(id));
     if (!A.st.profile && E.profiller().liste.length > 1) { const dolu = E.profiller().liste.find(id => (E.profilOku(id) || {}).profile); if (dolu) { E.profilSil(E.profilId()); A.st = E.profilSec(dolu); } }

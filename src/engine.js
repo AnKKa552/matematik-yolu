@@ -563,9 +563,17 @@
   E.league = (st, wsArg) => {
     const ws = wsArg || st.week.start, seed = (s) => { let x = Math.sin(s) * 10000; return x - Math.floor(x); };
     const names = ['Kuzey', 'Lina', 'Toprak', 'Masal', 'Atlas', 'İnci', 'Poyraz', 'Eylül', 'Bulut'];
+    const me = { name: (st.profile && st.profile.name) || 'Sen', me: true, xp: st.week.xp };
+    // Test ligi (22.11.2026): Play'den kuran test kullanıcıları; sunucudan gelen bu haftanın listesi varsa demo yerine o
+    const T = st.testLig && st.testLig.son;
+    if (T && T.hafta === ws && Array.isArray(T.rows)) {
+      const rows = T.rows.filter(r => !r.ben).map(r => ({ name: String(r.ad || '?'), xp: Math.max(0, +r.xp || 0) }));
+      rows.push(me); rows.sort((a, b) => b.xp - a.xp);
+      return { tier: TIERS[st.league.tier || 0], ilkHafta: !st.league.last, rows, gercek: true, daysLeft: Math.max(0, Math.ceil((ws + 7 * DAY - Date.now()) / DAY)) };
+    }
     const elapsed = Math.min(1, (Date.now() - ws) / (7 * DAY));
     const rows = names.map((n, i) => ({ name: n, demo: true, xp: Math.round((80 + seed(ws / 1e7 + i) * 520) * (0.08 + elapsed * 0.92)) })); // hafta başında rakipler de sıfıra yakın başlar
-    rows.push({ name: (st.profile && st.profile.name) || 'Sen', me: true, xp: st.week.xp });
+    rows.push(me);
     rows.sort((a, b) => b.xp - a.xp);
     return { tier: TIERS[st.league.tier || 0], ilkHafta: !st.league.last, rows, daysLeft: Math.max(0, Math.ceil((ws + 7 * DAY - Date.now()) / DAY)) };
   };
