@@ -109,3 +109,9 @@ Kontrol Paneli → «Üretime başvur»: üç bölüm (kapalı test, uygulama, �
 - Ne geri bildirim aldın, ne değiştirdin? (Pilotta gerçekten değişenleri yaz: ör. çark renkleri, anlatım kartlarının dili, yeni soru tipleri.)
 
 Kaynaklar: [Yeni kişisel geliştirici hesapları için test şartları](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) · [Aileler politikası](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en)
+
+## Tanıtım videosu (21.11.2026)
+`tanitim_video.mp4` · 31 sn, 1080×1920 dikey, sessiz (mağazada video sessiz başlar). Uygulamanın gerçek ekran kaydı: harita → doğru cevap → yanlış cevapta ikinci şans ve «neden olmadı» açıklaması → veli raporu → kapanış (matematikyolu.com).
+1. YouTube'a yükle: görünürlük **Liste dışı** (ya da herkese açık), **reklam ve para kazanma kapalı**, «Çocuklar için yapıldı» işaretli.
+2. Play Console → Mağaza varlığı → Ana mağaza girişi → **Video** alanına YouTube bağlantısını yapıştır, kaydet.
+Arayüz çok değişirse video da yeniden çekilmeli (kayıt betiği geçiciydi; aynı yöntem: Playwright + CDP ekran yayını, ffmpeg).
