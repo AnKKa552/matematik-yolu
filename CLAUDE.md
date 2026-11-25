@@ -16,7 +16,7 @@ Temel felsefe: *Her öğrenci başka bir çiçektir.* Sistem öğrenciyi etiketl
 
 ## 1. Değişmez kurallar
 
-1. **Tek bilgi kaynağı müfredattır.** Konu, beceri ve sıra yalnızca `data/mufredat.json` dosyasından gelir (MEB 5. Sınıf Matematik 1. ve 2. kitap, 7 tema, 35 beceri). Müfredat dışı konu ekleme.
+1. **Tek bilgi kaynağı müfredattır.** Her sınıfın konu, beceri ve sırası yalnızca kendi müfredat dosyasından gelir: 5. sınıf `data/mufredat.json` (MEB 5. Sınıf Matematik 1. ve 2. kitap, 7 tema, 35 beceri), 6. sınıf `data/mufredat_6_taslak.json` (taslak, §14). Bir sınıfın programında olmayan konu o sınıfa eklenmez. (25.11.2026: proje sahibi 6, 7 ve 8. sınıfların da eklenmesine karar verdi; §14.)
 2. **Hiçbir sorunun cevabı tahminle üretilmez.** Her soru parametrik bir üreticiden (`src/generators.js`) çıkar ve cevabı **kodla hesaplanır**. LLM yalnızca dil, hikâye ve açıklama metni yazabilir. LLM'in yazdığı her sayısal ifade, yayına girmeden önce kodla yeniden hesaplanıp karşılaştırılır.
 3. **Her yanlış şık bir kavram yanılgısına bağlıdır.** Rastgele çeldirici yoktur. Çeldirici, belgelenmiş bir öğrenci hatasından türetilir (`MIS` kataloğu, 116 yanılgı). Bu sayede sistem öğrencinin *neyi neden* yanlış yaptığını bilir.
 4. **Kitap = referans kalıp, asla kopya.** Ders kitabındaki her soru tipi bir "kalıp" olarak incelenir; uygulamada o kalıptan **yeni sayılar, yeni bağlam ve yeni metinle** sınırsız varyasyon üretilir. Her varyasyon `q.ref` alanında esinlendiği kitap sayfasını taşır (öğretmen izi; öğrenciye "📗 Kitabındaki soruya benzer · 1. kitap s. 109" olarak görünür). Bkz. §5.2.
@@ -587,6 +587,7 @@ Yeni kalıp eklerken: kitaptaki sorunun **matematiksel yapısını** çıkar (ne
 CLAUDE.md                 ← bu belge
 README.md                 ← telefonda çalıştırma / yayınlama
 data/mufredat.json        ← 7 tema, 35 beceri, 116 yanılgı, 140 anlatım (makine okur)
+data/mufredat_6_taslak.json ← 6. sınıf taslağı: 7 tema, 36 beceri, 74 yanılgı, program sınırları (§14)
 src/core.js               ← yardımcılar, Türkçe sayı okunuşu, ek uyumu, SVG görseller
 src/generators.js         ← 35 parametrik soru üreticisi + yanılgı kataloğu (116) + Hata Avcısı senaryoları (SEN) + Problem Atölyesi şablonları (PROB)
 src/curriculum.js         ← tema/beceri haritası + 4 biçimli anlatım kartları
@@ -669,6 +670,14 @@ test/e2e.py               ← telefon boyutunda uçtan uca tarayıcı testi (Pla
 - Yeni dosya ekleme yerine mevcut yapıyı genişlet. Kütüphane eklemeden önce gerekçe yaz; tek dosya PWA yapısı korunur (Faz A).
 - Kullanıcıya görünen her metin Türkçe, 10–11 yaşa uygun, kısa cümleli. Teknik terimleri kitabın kullandığı adlarla yaz (bütünler, tümler, sıklık tablosu…).
 - Emin olmadığın bir bilgiyi (fiyat, mevzuat ayrıntısı, platform politikası) kesinmiş gibi yazma; "doğrulanmalı" diye işaretle.
+
+## 14. Sınıflar arası genişleme: 6, 7, 8. sınıf (25.11.2026, proje sahibinin kararı)
+Proje sahibi aynı iskeletle 6, 7 ve 8. sınıfların eklenmesine karar verdi. **Sıra:** önce Play üretim yayını (kapalı test 25.11.2026'da 12 kişiye ulaştı, 14 gün sürüyor; o süre boyunca uygulamada büyük değişiklik yok), sonra 6. sınıf, sonra 7, en son 8.
+- **Program durumu (2026-2027, MEB):** 5, 6 ve 7. sınıf Maarif Modeli (7. sınıfta ilk yıl), 8. sınıf eski program (LGS). 8. sınıf Maarif'e geçince yazılmalı (yıl doğrulanmalı); öncesinde yazılırsa yeniden yazmak gerekebilir. MEB'in ücretsiz platformu MEBİ 5–8. sınıfları kapsıyor: farkımız yanılgı teşhisi, hatadan öğrenme ve veli raporu olmalı.
+- **6. sınıf taslağı** (`data/mufredat_6_taslak.json`, tymm.meb.gov.tr ünite 456–462'den): 7 tema, 172 ders saati, **36 beceri**, ilk yanılgı listesi 74 (9'u 5. sınıf katalogundan yeniden kullanılır). Temalar: Sayılar ve Nicelikler (1) çarpan-kat, bölünebilme, asal, ortak kat/bölen · Sayılar ve Nicelikler (2) ondalık basamak, kesir–bölme, kesirlerle dört işlem, ondalıkla dört işlem, yüzde, uzunluk · Cebirsel düşünme (ifade, sözelden cebire, değer, örüntü kuralı, algoritma) · Geometrik şekiller (paralel + kesen, üçgen açıları, dörtgenler, köşegen) · Geometrik nicelikler (alan birimleri, paralelkenar ve üçgen alanı, çember uzunluğu ve pi, merkez açı–yay) · İstatistik (kök-yaprak, ortalama, ortanca/tepe değer/açıklık, araştırma, tartışma) · Olasılık (deneysel olasılık). Program sınırları dosyanın `sinirliliklar` alanında (ör. EBOB/EKOK adı yok, devirli ondalık kesre çevrilmez, iki olaylı deney yok). **Kitap sırası ve sayfa numaraları henüz eşlenmedi** (PDF'ler tymm kitap/54 ve 55; `kitap-metin` fonksiyonuyla okunur, kitap metni hiçbir yere kopyalanmaz, §1-5).
+- **Beceri kimlikleri** 5. sınıfınkilerle çakışmaz (ön ekler `c_`, `k_`, `u_`, `e6_`, `g6_`, `a6_`, `s6_`, `p6_`; 5. sınıf kimlikleri değişmez, çünkü çocukların kayıtları onlara bağlı). `onkosul` 5. sınıf becerilerini de gösterir (29 bağ): 6. sınıftaki çocuk 5. sınıftan kalan bir eksikte §3.4'teki ön bilgi yoklamasıyla 5. sınıf konusuna yönlendirilir.
+- **Yapıda gerekecekler (6. sınıfa başlarken):** kayıtta ve Ayarlar'da sınıf seçimi (`profile.sinif`); haritada yalnız o sınıfın bölgeleri (+ «geçen yılın konuları» bağlantısı); ilerleme tek durum nesnesinde kalır (beceri kimlikleri ayrı olduğu için), lig ve test ligi sınıfa göre ayrılır, okul takvimi her sınıfın yıllık planından; veli raporu sınıfı yazar; içerik büyüyeceği için her sınıfın üretici/kart dosyası ayrı JS olarak geç yüklenir (açılış süresi §3.12 eşiklerini korumalı). Mağaza adı «Matematik Yolu: 5. Sınıf» → «Matematik Yolu» (Play'de yeniden inceleme).
+- **Her sınıf için iş:** üreticiler (cevap kodla, her yanlış şık bir yanılgı, §1-2/§1-3), yanılgı kataloğu, 4 biçimli kartlar, adım adım sahneler, Hata Avcısı senaryoları ve atölye şablonları, Pi seslendirmesi (5. sınıf paketi ~26–28 bin ElevenLabs kredisiydi), öğretmen incelemesi (§5.4), testler (`test_generators.js` aynı kurallar).
 
 ## Kaynaklar
 - MEB, 5. Sınıf Matematik Ders Kitabı 1. ve 2. kitap (2024, TTKB 17.07.2024 kabul).

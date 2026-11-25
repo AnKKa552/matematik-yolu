@@ -1,0 +1,992 @@
+{
+ "meta": {
+  "ad": "Matematik Yolu 6. sınıf müfredat TASLAĞI",
+  "sinif": 6,
+  "durum": "taslak (25.11.2026): program sayfalarından çıkarıldı; kitap sırası ve sayfa numaraları henüz eşlenmedi",
+  "kaynak": "tymm.meb.gov.tr Ortaokul Matematik 6. sınıf, ünite 456–462 (2026-2027)",
+  "not": "Beceri kimlikleri 5. sınıfınkilerle çakışmaz. onkosul içinde 5. sınıf beceri kimlikleri de var (sınıflar arası ön bilgi yoklaması). '(5. sınıftan)' yazan yanılgılar 5. sınıf katalogundan yeniden kullanılır."
+ },
+ "temalar": [
+  {
+   "id": "t1",
+   "title": "Sayılar ve Nicelikler (1)",
+   "ders_saati": 15,
+   "program_unite": "456",
+   "goal": "Çarpan ve katlar, bölünebilme, asal çarpanlar, ortak kat ve ortak bölen.",
+   "beceriler": [
+    "c_carpan_kat",
+    "c_bolunebilme",
+    "c_asal",
+    "c_ortak"
+   ]
+  },
+  {
+   "id": "t2",
+   "title": "Sayılar ve Nicelikler (2)",
+   "ders_saati": 38,
+   "program_unite": "457",
+   "goal": "Ondalık gösterim, kesir-bölme ilişkisi, kesir/ondalık/yüzde ile dört işlem problemleri, uzunluk ölçme.",
+   "beceriler": [
+    "k_ondalik_basamak",
+    "k_kesir_bolme",
+    "k_toplama",
+    "k_carpma",
+    "k_bolme",
+    "k_ondalik_islem",
+    "k_yuzde",
+    "k_problem",
+    "u_uzunluk"
+   ]
+  },
+  {
+   "id": "t3",
+   "title": "İşlemlerle Cebirsel Düşünme ve Değişimler",
+   "ders_saati": 33,
+   "program_unite": "458",
+   "goal": "Bilinmeyen nicelikler, cebirsel ifadeler, örüntünün cebirsel kuralı, cebirsel ifade içeren algoritmalar.",
+   "beceriler": [
+    "e6_ifade",
+    "e6_sozel",
+    "e6_deger",
+    "e6_oruntu",
+    "e6_algoritma"
+   ]
+  },
+  {
+   "id": "t4",
+   "title": "Geometrik Şekiller",
+   "ders_saati": 20,
+   "program_unite": "459",
+   "goal": "Paralel doğrular ve kesenin oluşturduğu açılar, üçgenin açıları, dörtgenlerin kenar, açı ve köşegen özellikleri.",
+   "beceriler": [
+    "g6_paralel_kesen",
+    "g6_ucgen_aci",
+    "g6_dortgen",
+    "g6_kosegen",
+    "g6_dortgen_aci"
+   ]
+  },
+  {
+   "id": "t5",
+   "title": "Geometrik Nicelikler",
+   "ders_saati": 33,
+   "program_unite": "460",
+   "goal": "Alan ölçme birimleri, paralelkenar ve üçgenin alanı, çemberin uzunluğu ve pi, merkez açı ve yay.",
+   "beceriler": [
+    "a6_birim",
+    "a6_paralelkenar",
+    "a6_ucgen",
+    "a6_problem",
+    "a6_cember",
+    "a6_cember_problem",
+    "a6_merkez_aci"
+   ]
+  },
+  {
+   "id": "t6",
+   "title": "İstatistiksel Araştırma Süreci",
+   "ders_saati": 24,
+   "program_unite": "461",
+   "goal": "Kategorik ve nicel (kesikli) veri, kök-yaprak gösterimi, aritmetik ortalama, ortanca, tepe değer, açıklık, sonuç ve yorumları tartışma.",
+   "beceriler": [
+    "s6_kok_yaprak",
+    "s6_ortalama",
+    "s6_ortanca",
+    "s6_arastirma",
+    "s6_tartisma"
+   ]
+  },
+  {
+   "id": "t7",
+   "title": "Veriden Olasılığa",
+   "ders_saati": 9,
+   "program_unite": "462",
+   "goal": "Deneysel olasılık ve göreli sıklık.",
+   "beceriler": [
+    "p6_deneysel"
+   ]
+  }
+ ],
+ "beceriler": [
+  {
+   "id": "c_carpan_kat",
+   "tema": "t1",
+   "ad": "Çarpanlar ve Katlar",
+   "program_kodu": "MAT.6.1.1",
+   "onkosul": [
+    "n_carpbol"
+   ],
+   "yanilgilar": [
+    "kat_carpan_karis",
+    "carpan_eksik"
+   ]
+  },
+  {
+   "id": "c_bolunebilme",
+   "tema": "t1",
+   "ad": "2, 3, 4, 5, 6, 9 ve 10 ile Bölünebilme",
+   "program_kodu": "MAT.6.1.2",
+   "onkosul": [
+    "n_carpbol",
+    "n_basamak"
+   ],
+   "yanilgilar": [
+    "bol4_son_rakam",
+    "bol3_son_rakam",
+    "bol6_tek"
+   ]
+  },
+  {
+   "id": "c_asal",
+   "tema": "t1",
+   "ad": "Asal Sayılar ve Asal Çarpanlar",
+   "program_kodu": "MAT.6.1.3",
+   "onkosul": [
+    "c_carpan_kat"
+   ],
+   "yanilgilar": [
+    "bir_asal",
+    "tek_asal",
+    "asal_carpan_tam"
+   ]
+  },
+  {
+   "id": "c_ortak",
+   "tema": "t1",
+   "ad": "Ortak Kat ve Ortak Bölen",
+   "program_kodu": "MAT.6.1.4",
+   "onkosul": [
+    "c_carpan_kat",
+    "c_asal"
+   ],
+   "yanilgilar": [
+    "ortak_carpim",
+    "bolen_kat_karis"
+   ]
+  },
+  {
+   "id": "k_ondalik_basamak",
+   "tema": "t2",
+   "ad": "Ondalık Gösterimde Basamak Değeri",
+   "program_kodu": "MAT.6.1.5",
+   "onkosul": [
+    "f_ondalik",
+    "f_ondalik_karsilastir"
+   ],
+   "yanilgilar": [
+    "uzun_buyuk",
+    "ondalik_kesir_payda"
+   ]
+  },
+  {
+   "id": "k_kesir_bolme",
+   "tema": "t2",
+   "ad": "Kesir ve Bölme İlişkisi",
+   "program_kodu": "MAT.6.1.6",
+   "onkosul": [
+    "f_ondalik",
+    "n_carpbol"
+   ],
+   "yanilgilar": [
+    "kesir_bolme_ters",
+    "devirli_sonlu"
+   ]
+  },
+  {
+   "id": "k_toplama",
+   "tema": "t2",
+   "ad": "Kesirlerle Toplama ve Çıkarma",
+   "program_kodu": "MAT.6.1.7",
+   "onkosul": [
+    "f_denk",
+    "c_ortak"
+   ],
+   "yanilgilar": [
+    "payda_topla",
+    "esitle_yalniz_payda"
+   ]
+  },
+  {
+   "id": "k_carpma",
+   "tema": "t2",
+   "ad": "Kesirlerle Çarpma",
+   "program_kodu": "MAT.6.1.7",
+   "onkosul": [
+    "f_tur",
+    "a_alan"
+   ],
+   "yanilgilar": [
+    "carpma_buyutur",
+    "carpma_payda_esitle"
+   ]
+  },
+  {
+   "id": "k_bolme",
+   "tema": "t2",
+   "ad": "Kesirlerle Bölme",
+   "program_kodu": "MAT.6.1.7",
+   "onkosul": [
+    "k_carpma",
+    "n_carpbol"
+   ],
+   "yanilgilar": [
+    "bolme_kucultur",
+    "bolme_yanlis_ters"
+   ]
+  },
+  {
+   "id": "k_ondalik_islem",
+   "tema": "t2",
+   "ad": "Ondalık Gösterimlerle Dört İşlem",
+   "program_kodu": "MAT.6.1.7",
+   "onkosul": [
+    "k_ondalik_basamak",
+    "n_carpbol"
+   ],
+   "yanilgilar": [
+    "virgul_hizasiz",
+    "carpma_virgul_sayisi",
+    "onluk_kaydirma_yon"
+   ]
+  },
+  {
+   "id": "k_yuzde",
+   "tema": "t2",
+   "ad": "Yüzde Problemleri",
+   "program_kodu": "MAT.6.1.7",
+   "onkosul": [
+    "f_yuzde",
+    "k_carpma"
+   ],
+   "yanilgilar": [
+    "yuzde_indirim_zam",
+    "yuzde_fark_toplama"
+   ]
+  },
+  {
+   "id": "k_problem",
+   "tema": "t2",
+   "ad": "Kesir, Ondalık ve Yüzde Problemleri",
+   "program_kodu": "MAT.6.1.7",
+   "onkosul": [
+    "k_toplama",
+    "k_carpma",
+    "k_ondalik_islem"
+   ],
+   "yanilgilar": [
+    "islem_secimi",
+    "ara_sonuc"
+   ]
+  },
+  {
+   "id": "u_uzunluk",
+   "tema": "t2",
+   "ad": "Uzunluk Ölçme Birimleri",
+   "program_kodu": "MAT.6.1.8",
+   "onkosul": [
+    "k_ondalik_islem"
+   ],
+   "yanilgilar": [
+    "birim_donusum_yon",
+    "birim_carpan"
+   ]
+  },
+  {
+   "id": "e6_ifade",
+   "tema": "t3",
+   "ad": "Cebirsel İfade: Değişken, Terim, Katsayı",
+   "program_kodu": "MAT.6.2.1",
+   "onkosul": [
+    "e_ozellik"
+   ],
+   "yanilgilar": [
+    "katsayi_sabit_karis",
+    "degisken_birim"
+   ]
+  },
+  {
+   "id": "e6_sozel",
+   "tema": "t3",
+   "ad": "Sözel İfadeyi Cebirsel İfadeye Çevirme",
+   "program_kodu": "MAT.6.2.1",
+   "onkosul": [
+    "e6_ifade"
+   ],
+   "yanilgilar": [
+    "fazlasi_eksigi_ters",
+    "kati_toplama"
+   ]
+  },
+  {
+   "id": "e6_deger",
+   "tema": "t3",
+   "ad": "Cebirsel İfadenin Değeri",
+   "program_kodu": "MAT.6.2.1",
+   "onkosul": [
+    "e6_ifade",
+    "e_oncelik"
+   ],
+   "yanilgilar": [
+    "katsayi_bitisik",
+    "oncelik_ifade"
+   ]
+  },
+  {
+   "id": "e6_oruntu",
+   "tema": "t3",
+   "ad": "Örüntünün Cebirsel Kuralı",
+   "program_kodu": "MAT.6.2.2",
+   "onkosul": [
+    "e_oruntu",
+    "e6_ifade"
+   ],
+   "yanilgilar": [
+    "oruntu_artis_kural",
+    "oruntu_bir"
+   ]
+  },
+  {
+   "id": "e6_algoritma",
+   "tema": "t3",
+   "ad": "Cebirsel İfade İçeren Algoritmalar",
+   "program_kodu": "MAT.6.2.3",
+   "onkosul": [
+    "e_algoritma",
+    "e6_deger"
+   ],
+   "yanilgilar": [
+    "dongu_sayma",
+    "atama_esitlik"
+   ]
+  },
+  {
+   "id": "g6_paralel_kesen",
+   "tema": "t4",
+   "ad": "Paralel Doğrular ve Kesen: Yöndeş, İç ve Dış Ters Açılar",
+   "program_kodu": "MAT.6.3.1",
+   "onkosul": [
+    "g_aci_iliski",
+    "g_dikme_paralel"
+   ],
+   "yanilgilar": [
+    "yondes_ters_karis",
+    "paralel_kesen"
+   ]
+  },
+  {
+   "id": "g6_ucgen_aci",
+   "tema": "t4",
+   "ad": "Üçgenin Açıları",
+   "program_kodu": "MAT.6.3.4",
+   "onkosul": [
+    "g_ucgen",
+    "g6_paralel_kesen"
+   ],
+   "yanilgilar": [
+    "ucgen_360",
+    "dis_aci_toplam"
+   ]
+  },
+  {
+   "id": "g6_dortgen",
+   "tema": "t4",
+   "ad": "Dörtgenler ve Özellikleri",
+   "program_kodu": "MAT.6.3.2",
+   "onkosul": [
+    "g_cokgen",
+    "g6_paralel_kesen"
+   ],
+   "yanilgilar": [
+    "kare_dikdortgen_degil",
+    "yamuk_paralel_sayisi"
+   ]
+  },
+  {
+   "id": "g6_kosegen",
+   "tema": "t4",
+   "ad": "Dörtgenlerde Köşegen Özellikleri",
+   "program_kodu": "MAT.6.3.3",
+   "onkosul": [
+    "g6_dortgen"
+   ],
+   "yanilgilar": [
+    "kosegen_hep_esit",
+    "kosegen_hep_dik"
+   ]
+  },
+  {
+   "id": "g6_dortgen_aci",
+   "tema": "t4",
+   "ad": "Dörtgenlerin Açılarıyla Problemler",
+   "program_kodu": "MAT.6.3.4",
+   "onkosul": [
+    "g6_ucgen_aci",
+    "g6_dortgen"
+   ],
+   "yanilgilar": [
+    "dortgen_180",
+    "paralelkenar_karsi"
+   ]
+  },
+  {
+   "id": "a6_birim",
+   "tema": "t5",
+   "ad": "Alan Ölçme Birimleri",
+   "program_kodu": "MAT.6.4.1",
+   "onkosul": [
+    "u_uzunluk",
+    "a_alan"
+   ],
+   "yanilgilar": [
+    "alan_birim_10",
+    "uzunluk_alan_birim"
+   ]
+  },
+  {
+   "id": "a6_paralelkenar",
+   "tema": "t5",
+   "ad": "Paralelkenarın Alanı",
+   "program_kodu": "MAT.6.4.2",
+   "onkosul": [
+    "a_alan",
+    "g6_dortgen"
+   ],
+   "yanilgilar": [
+    "egik_kenar_yukseklik",
+    "paralelkenar_cevre_alan"
+   ]
+  },
+  {
+   "id": "a6_ucgen",
+   "tema": "t5",
+   "ad": "Üçgenin Alanı",
+   "program_kodu": "MAT.6.4.2",
+   "onkosul": [
+    "a6_paralelkenar"
+   ],
+   "yanilgilar": [
+    "ucgen_yari_unutma",
+    "ucgen_yukseklik_kenar"
+   ]
+  },
+  {
+   "id": "a6_problem",
+   "tema": "t5",
+   "ad": "Alan Problemleri",
+   "program_kodu": "MAT.6.4.3",
+   "onkosul": [
+    "a6_paralelkenar",
+    "a6_ucgen",
+    "a6_birim"
+   ],
+   "yanilgilar": [
+    "birim_cevirmeden",
+    "cevre_alan"
+   ]
+  },
+  {
+   "id": "a6_cember",
+   "tema": "t5",
+   "ad": "Çemberin Uzunluğu ve Pi Sayısı",
+   "program_kodu": "MAT.6.4.4",
+   "onkosul": [
+    "g_cember",
+    "k_ondalik_islem"
+   ],
+   "yanilgilar": [
+    "cember_yaricap_pi",
+    "cap_yaricap"
+   ]
+  },
+  {
+   "id": "a6_cember_problem",
+   "tema": "t5",
+   "ad": "Çember Uzunluğu Problemleri",
+   "program_kodu": "MAT.6.4.5",
+   "onkosul": [
+    "a6_cember"
+   ],
+   "yanilgilar": [
+    "tur_sayisi_carpma"
+   ]
+  },
+  {
+   "id": "a6_merkez_aci",
+   "tema": "t5",
+   "ad": "Merkez Açı ve Yay Uzunluğu",
+   "program_kodu": "MAT.6.4.6",
+   "onkosul": [
+    "a6_cember",
+    "k_carpma"
+   ],
+   "yanilgilar": [
+    "yay_aci_oran"
+   ]
+  },
+  {
+   "id": "s6_kok_yaprak",
+   "tema": "t6",
+   "ad": "Kök-Yaprak Gösterimi",
+   "program_kodu": "MAT.6.5.1",
+   "onkosul": [
+    "s_okuryazar"
+   ],
+   "yanilgilar": [
+    "kok_yaprak_okuma",
+    "yaprak_tekrar"
+   ]
+  },
+  {
+   "id": "s6_ortalama",
+   "tema": "t6",
+   "ad": "Aritmetik Ortalama",
+   "program_kodu": "MAT.6.5.1",
+   "onkosul": [
+    "n_carpbol",
+    "k_ondalik_islem"
+   ],
+   "yanilgilar": [
+    "ortalama_bolme_unutma",
+    "ortalama_veri_sayisi"
+   ]
+  },
+  {
+   "id": "s6_ortanca",
+   "tema": "t6",
+   "ad": "Ortanca, Tepe Değer ve Açıklık",
+   "program_kodu": "MAT.6.5.1",
+   "onkosul": [
+    "s6_kok_yaprak"
+   ],
+   "yanilgilar": [
+    "ortanca_siralamadan",
+    "ortanca_cift",
+    "tepe_buyuk"
+   ]
+  },
+  {
+   "id": "s6_arastirma",
+   "tema": "t6",
+   "ad": "Veriye Dayalı Araştırma ve Karar",
+   "program_kodu": "MAT.6.5.1",
+   "onkosul": [
+    "s_arastirma",
+    "s6_ortalama",
+    "s6_ortanca"
+   ],
+   "yanilgilar": [
+    "ozet_arac_secim",
+    "veri_kaynak"
+   ]
+  },
+  {
+   "id": "s6_tartisma",
+   "tema": "t6",
+   "ad": "Başkalarının Sonuçlarını Tartışma",
+   "program_kodu": "MAT.6.5.2",
+   "onkosul": [
+    "s6_arastirma"
+   ],
+   "yanilgilar": [
+    "orneklem_yanli",
+    "ortalama_herkes"
+   ]
+  },
+  {
+   "id": "p6_deneysel",
+   "tema": "t7",
+   "ad": "Deneysel Olasılık ve Göreli Sıklık",
+   "program_kodu": "MAT.6.6.1",
+   "onkosul": [
+    "p_spektrum",
+    "f_yuzde",
+    "k_kesir_bolme"
+   ],
+   "yanilgilar": [
+    "az_deneme_kesin",
+    "kumarbaz"
+   ]
+  }
+ ],
+ "yanilgilar": [
+  {
+   "id": "kat_carpan_karis",
+   "ad": "Çarpan ile katı karıştırma",
+   "duzeltme": "Çarpan sayıyı tam böler (12'nin çarpanı 3); kat sayının tam katlarıdır (12'nin katı 24)."
+  },
+  {
+   "id": "carpan_eksik",
+   "ad": "Çarpanları eksik sayma",
+   "duzeltme": "Çarpanları çift çift bul: 1×12, 2×6, 3×4; 1'i ve sayının kendisini unutma."
+  },
+  {
+   "id": "bol4_son_rakam",
+   "ad": "4 ile bölünmede yalnız son rakama bakma",
+   "duzeltme": "4 için son İKİ basamağın oluşturduğu sayıya bakılır: 316 → 16, 4'e bölünür."
+  },
+  {
+   "id": "bol3_son_rakam",
+   "ad": "3 ve 9'da son rakama bakma",
+   "duzeltme": "3 ve 9 için bütün rakamların toplamına bakılır."
+  },
+  {
+   "id": "bol6_tek",
+   "ad": "6 için tek koşula bakma",
+   "duzeltme": "6 ile bölünen sayı hem 2'ye hem 3'e bölünmelidir."
+  },
+  {
+   "id": "bir_asal",
+   "ad": "1'i asal sanma",
+   "duzeltme": "1'in yalnız bir çarpanı vardır; asal sayıların tam iki çarpanı vardır."
+  },
+  {
+   "id": "tek_asal",
+   "ad": "Her tek sayıyı asal sanma",
+   "duzeltme": "9, 15, 21 tektir ama asal değildir; 2 çift olduğu hâlde asaldır."
+  },
+  {
+   "id": "asal_carpan_tam",
+   "ad": "Asal olmayan çarpanla durma",
+   "duzeltme": "Çarpan ağacında bütün dallar asal sayıya inene kadar devam edilir: 12 = 2 · 2 · 3."
+  },
+  {
+   "id": "ortak_carpim",
+   "ad": "Ortak katı yalnız çarpımla bulma",
+   "duzeltme": "İki sayının çarpımı bir ortak kattır ama ilk ortak kat çoğu zaman daha küçüktür (4 ve 6: 12, 24 değil)."
+  },
+  {
+   "id": "bolen_kat_karis",
+   "ad": "Ortak bölen ile ortak katı karıştırma",
+   "duzeltme": "Ortak bölen iki sayıyı da tam böler; ortak kat iki sayının da katıdır."
+  },
+  {
+   "id": "uzun_buyuk",
+   "ad": "Basamağı çok olan ondalığı büyük sanma (5. sınıftan)",
+   "duzeltme": "0,3 > 0,25: onda birler basamağından başlayarak karşılaştır."
+  },
+  {
+   "id": "ondalik_kesir_payda",
+   "ad": "Ondalığı kesre çevirmede yanlış payda",
+   "duzeltme": "0,07 = 7/100; virgülden sonraki basamak sayısı kadar sıfır."
+  },
+  {
+   "id": "kesir_bolme_ters",
+   "ad": "Kesri bölmeye çevirirken payı paydaya bölme yönünü karıştırma",
+   "duzeltme": "3/4 = 3 ÷ 4 = 0,75; payda bölendir."
+  },
+  {
+   "id": "devirli_sonlu",
+   "ad": "Her kesrin sonlu ondalığa döneceğini sanma",
+   "duzeltme": "Paydası 2 ve 5'ten başka asal çarpan içeren sade kesirler devirli olur (1/3 = 0,333…)."
+  },
+  {
+   "id": "payda_topla",
+   "ad": "Paydaları da toplama",
+   "duzeltme": "Farklı paydalı kesirlerde önce paydaları eşitle, sonra yalnız payları topla."
+  },
+  {
+   "id": "esitle_yalniz_payda",
+   "ad": "Paydayı eşitleyip payı genişletmeyi unutma",
+   "duzeltme": "Payda kaçla çarpıldıysa pay da aynı sayıyla çarpılır."
+  },
+  {
+   "id": "carpma_buyutur",
+   "ad": "Çarpmanın her zaman büyüttüğünü sanma",
+   "duzeltme": "1'den küçük bir kesirle çarpınca sonuç küçülür: 8 · 1/2 = 4."
+  },
+  {
+   "id": "carpma_payda_esitle",
+   "ad": "Çarpmada paydaları eşitlemeye çalışma",
+   "duzeltme": "Kesirlerle çarpmada pay payla, payda paydayla çarpılır; payda eşitlenmez."
+  },
+  {
+   "id": "bolme_kucultur",
+   "ad": "Bölmenin her zaman küçülttüğünü sanma",
+   "duzeltme": "1'den küçük bir kesre bölünce sonuç büyür: 3 ÷ 1/2 = 6 (3'te kaç tane yarım var?)."
+  },
+  {
+   "id": "bolme_yanlis_ters",
+   "ad": "Bölmede yanlış kesri ters çevirme",
+   "duzeltme": "Bölünen aynı kalır, BÖLEN ters çevrilip çarpılır."
+  },
+  {
+   "id": "virgul_hizasiz",
+   "ad": "Toplama-çıkarmada virgülleri hizalamama",
+   "duzeltme": "Alt alta yazarken virgüller aynı sütunda olmalı."
+  },
+  {
+   "id": "carpma_virgul_sayisi",
+   "ad": "Çarpımda virgülün yerini yanlış koyma",
+   "duzeltme": "Çarpandaki ondalık basamak sayıları toplanır: 0,6 · 0,4 = 0,24."
+  },
+  {
+   "id": "onluk_kaydirma_yon",
+   "ad": "10, 100, 1000 ile çarpıp bölmede virgülü ters yöne kaydırma",
+   "duzeltme": "Çarpınca sayı büyür, virgül sağa; bölünce küçülür, virgül sola."
+  },
+  {
+   "id": "yuzde_indirim_zam",
+   "ad": "İndirim ve zammın birbirini götürdüğünü sanma",
+   "duzeltme": "%20 indirim sonra %20 zam eski fiyatı vermez: 100 → 80 → 96."
+  },
+  {
+   "id": "yuzde_fark_toplama",
+   "ad": "Yüzdeyi miktardan çıkarma",
+   "duzeltme": "%15 indirim 15 TL indirim değildir; fiyatın 100'de 15'idir."
+  },
+  {
+   "id": "islem_secimi",
+   "ad": "Problemde yanlış işlemi seçme",
+   "duzeltme": "«Kaç tanesi» → çarpma, «kaç parça» → bölme; önce durumu modelle."
+  },
+  {
+   "id": "ara_sonuc",
+   "ad": "Ara sonucu cevap sanma (5. sınıftan)",
+   "duzeltme": "Sorunun ne istediğine dön; ara sonucu son adımda kullan."
+  },
+  {
+   "id": "birim_donusum_yon",
+   "ad": "Büyük birimden küçüğe çevirirken bölme",
+   "duzeltme": "Küçük birime geçerken sayı büyür: 2,5 m = 250 cm."
+  },
+  {
+   "id": "birim_carpan",
+   "ad": "Her uzunluk dönüşümünü 100'le yapma",
+   "duzeltme": "m–dm 10, m–cm 100, m–mm 1000, km–m 1000."
+  },
+  {
+   "id": "katsayi_sabit_karis",
+   "ad": "Katsayı ile sabit terimi karıştırma",
+   "duzeltme": "3a + 5 ifadesinde 3 katsayı, 5 sabit terimdir."
+  },
+  {
+   "id": "degisken_birim",
+   "ad": "Harfi bir nesnenin kısaltması sanma",
+   "duzeltme": "a bir sayıyı temsil eder: «a elma» değil, «elma sayısı a»."
+  },
+  {
+   "id": "fazlasi_eksigi_ters",
+   "ad": "«Fazlası/eksiği»ni ters kurma",
+   "duzeltme": "«Bir sayının 4 eksiği» x − 4'tür, 4 − x değil."
+  },
+  {
+   "id": "kati_toplama",
+   "ad": "«Katı»nı toplama sanma",
+   "duzeltme": "«Bir sayının 3 katı» 3 · x'tir, x + 3 değil."
+  },
+  {
+   "id": "katsayi_bitisik",
+   "ad": "3a'yı a = 5 iken 35 okuma",
+   "duzeltme": "3a, 3 · a demektir: 3 · 5 = 15."
+  },
+  {
+   "id": "oncelik_ifade",
+   "ad": "İfade değerinde işlem önceliğini atlama (5. sınıftan)",
+   "duzeltme": "2 + 3 · a'da önce çarpma yapılır."
+  },
+  {
+   "id": "oruntu_artis_kural",
+   "ad": "Kuralı yalnız artış miktarı sanma",
+   "duzeltme": "Her adımda 3 artan örüntünün kuralı 3n + sabit'tir; sabit terimi n = 1'den bul."
+  },
+  {
+   "id": "oruntu_bir",
+   "ad": "n. terimde bir eksik/fazla artış (5. sınıftan)",
+   "duzeltme": "1. terim kurala n = 1 koyunca çıkmalı."
+  },
+  {
+   "id": "dongu_sayma",
+   "ad": "Döngünün kaç kez çalıştığını yanlış sayma (5. sınıftan)",
+   "duzeltme": "Değişkenin her turdaki değerini tabloya yaz."
+  },
+  {
+   "id": "atama_esitlik",
+   "ad": "Atamayı eşitlik sanma",
+   "duzeltme": "«x ← x + 2» x'in yeni değerinin eskisinden 2 fazla olması demektir."
+  },
+  {
+   "id": "yondes_ters_karis",
+   "ad": "Yöndeş ile ters açıları karıştırma",
+   "duzeltme": "Yöndeş açılar kesenin aynı tarafında ve paralellere göre aynı konumdadır."
+  },
+  {
+   "id": "paralel_kesen",
+   "ad": "Paralel olmayan doğrularda da eşitlik sanma (5. sınıftan)",
+   "duzeltme": "Bu eşitlikler yalnız doğrular paralelse geçerlidir."
+  },
+  {
+   "id": "ucgen_360",
+   "ad": "Üçgenin iç açıları toplamını 360° sanma (5. sınıftan)",
+   "duzeltme": "Üçgenin iç açıları toplamı 180°'dir."
+  },
+  {
+   "id": "dis_aci_toplam",
+   "ad": "Dış açıyı iki iç açının farkı sanma",
+   "duzeltme": "Bir dış açı, kendisine komşu olmayan iki iç açının toplamına eşittir."
+  },
+  {
+   "id": "kare_dikdortgen_degil",
+   "ad": "Kareyi dikdörtgen saymama",
+   "duzeltme": "Kare, bütün kenarları eşit olan özel bir dikdörtgendir."
+  },
+  {
+   "id": "yamuk_paralel_sayisi",
+   "ad": "Yamukta iki çift paralel kenar sanma",
+   "duzeltme": "Yamuğun en az bir çift karşılıklı kenarı paraleldir."
+  },
+  {
+   "id": "kosegen_hep_esit",
+   "ad": "Her dörtgenin köşegenlerini eşit sanma",
+   "duzeltme": "Köşegenler dikdörtgen ve karede eşittir; paralelkenarda genelde değildir."
+  },
+  {
+   "id": "kosegen_hep_dik",
+   "ad": "Köşegenlerin her zaman dik kesiştiğini sanma",
+   "duzeltme": "Köşegenler eşkenar dörtgen ve karede dik kesişir."
+  },
+  {
+   "id": "dortgen_180",
+   "ad": "Dörtgenin iç açıları toplamını 180° sanma",
+   "duzeltme": "Dörtgen bir köşegenle iki üçgene ayrılır: 2 · 180° = 360°."
+  },
+  {
+   "id": "paralelkenar_karsi",
+   "ad": "Paralelkenarda komşu açıları eşit sanma",
+   "duzeltme": "Karşılıklı açılar eşittir; komşu açılar toplamı 180°'dir."
+  },
+  {
+   "id": "alan_birim_10",
+   "ad": "Alan birimlerinde 10 katı kullanma",
+   "duzeltme": "1 m = 10 dm ise 1 m² = 10 · 10 = 100 dm²."
+  },
+  {
+   "id": "uzunluk_alan_birim",
+   "ad": "Uzunluk ile alan birimini karıştırma",
+   "duzeltme": "cm uzunluk, cm² alan ölçer."
+  },
+  {
+   "id": "egik_kenar_yukseklik",
+   "ad": "Eğik kenarı yükseklik sanma",
+   "duzeltme": "Yükseklik, tabana dik olan uzunluktur."
+  },
+  {
+   "id": "paralelkenar_cevre_alan",
+   "ad": "Paralelkenarın alanı yerine çevresini bulma",
+   "duzeltme": "Alan = taban · o tabana ait yükseklik."
+  },
+  {
+   "id": "ucgen_yari_unutma",
+   "ad": "Üçgen alanında 2'ye bölmeyi unutma",
+   "duzeltme": "Üçgen, aynı taban ve yükseklikteki paralelkenarın yarısıdır."
+  },
+  {
+   "id": "ucgen_yukseklik_kenar",
+   "ad": "Yükseklik yerine kenar uzunluğunu kullanma",
+   "duzeltme": "Yükseklik, karşı köşeden tabana dik inen uzunluktur."
+  },
+  {
+   "id": "birim_cevirmeden",
+   "ad": "Birimleri eşitlemeden hesaplama",
+   "duzeltme": "Önce bütün uzunlukları aynı birime çevir."
+  },
+  {
+   "id": "cevre_alan",
+   "ad": "Çevre ile alanı karıştırma (5. sınıftan)",
+   "duzeltme": "Çit çevreyle, halı alanla ilgilidir."
+  },
+  {
+   "id": "cember_yaricap_pi",
+   "ad": "Çember uzunluğunu π · r sanma",
+   "duzeltme": "Ç = π · çap = 2 · π · r."
+  },
+  {
+   "id": "cap_yaricap",
+   "ad": "Çap ile yarıçapı karıştırma (5. sınıftan)",
+   "duzeltme": "Çap, yarıçapın 2 katıdır."
+  },
+  {
+   "id": "tur_sayisi_carpma",
+   "ad": "Tur sayısında çevreyle çarpmayı unutma",
+   "duzeltme": "n tur atan tekerlek n · Ç yol alır."
+  },
+  {
+   "id": "yay_aci_oran",
+   "ad": "Yayı merkez açının ölçüsüne eşit sanma",
+   "duzeltme": "Yay uzunluğu = (merkez açı / 360°) · çemberin uzunluğu."
+  },
+  {
+   "id": "kok_yaprak_okuma",
+   "ad": "Kök ve yaprağı birleştirmeden okuma",
+   "duzeltme": "Kök 3, yaprak 7 → 37."
+  },
+  {
+   "id": "yaprak_tekrar",
+   "ad": "Tekrar eden yaprağı bir kez sayma",
+   "duzeltme": "Aynı yaprak iki kez yazıldıysa veri iki kez vardır."
+  },
+  {
+   "id": "ortalama_bolme_unutma",
+   "ad": "Toplamı veri sayısına bölmeyi unutma",
+   "duzeltme": "Ortalama = toplam ÷ veri sayısı."
+  },
+  {
+   "id": "ortalama_veri_sayisi",
+   "ad": "Veri sayısını yanlış sayma (sıfırları atlama)",
+   "duzeltme": "0 da bir veridir, sayıma girer."
+  },
+  {
+   "id": "ortanca_siralamadan",
+   "ad": "Sıralamadan ortancayı alma",
+   "duzeltme": "Önce veriler küçükten büyüğe sıralanır."
+  },
+  {
+   "id": "ortanca_cift",
+   "ad": "Çift sayıda veride ortancayı yanlış bulma",
+   "duzeltme": "Ortadaki iki verinin ortalaması alınır."
+  },
+  {
+   "id": "tepe_buyuk",
+   "ad": "Tepe değeri en büyük değer sanma",
+   "duzeltme": "Tepe değer en çok tekrar eden veridir."
+  },
+  {
+   "id": "ozet_arac_secim",
+   "ad": "Uygun olmayan özetleme aracı seçme",
+   "duzeltme": "Kategorik veride ortalama alınmaz; tepe değer kullanılır."
+  },
+  {
+   "id": "veri_kaynak",
+   "ad": "Uygun olmayan veri kaynağı (5. sınıftan)",
+   "duzeltme": "Veri, araştırma sorusunun ilgilendiği gruptan toplanmalı."
+  },
+  {
+   "id": "orneklem_yanli",
+   "ad": "Yanlı örneklemden genelleme yapma",
+   "duzeltme": "Yalnız bir sınıfın verisi bütün okulu temsil etmeyebilir."
+  },
+  {
+   "id": "ortalama_herkes",
+   "ad": "Ortalamayı herkesin değeri sanma",
+   "duzeltme": "Ortalama 7 ise herkes 7 almış değildir."
+  },
+  {
+   "id": "az_deneme_kesin",
+   "ad": "Az denemeden kesin sonuç çıkarma",
+   "duzeltme": "Deneme sayısı arttıkça göreli sıklık olasılığa yaklaşır."
+  },
+  {
+   "id": "kumarbaz",
+   "ad": "Önceki sonuçların sonrakini değiştirdiğini sanma",
+   "duzeltme": "Para 5 kez yazı geldi diye 6. atışta tura daha olası olmaz."
+  }
+ ],
+ "sinirliliklar": [
+  "EBOB ve EKOK kavramlarına değinilmez; yalnız ortak bölen/ortak kat ve 'aralarında asal' (ortak böleni yalnız 1).",
+  "Devirli ondalık gösterim kesre çevrilmez.",
+  "Uzunluk dönüşümleri: m–km ve m–dm–cm–mm; alan dönüşümleri: m²–km² ve m²–dm²–cm²–mm².",
+  "Olasılıkta iki ya da daha fazla olaylı deneyler yok (iki zarın toplamı gibi).",
+  "Cebirde çarpma işareti '.' kullanılır.",
+  "Yüzde: %1 temel alınır; kâr, zarar, indirim, KDV, iskonto bağlamları.",
+  "İstatistik: kategorik ve nicel (kesikli) veri; kök-yaprak yeni, nokta grafiği; ortalama, ortanca, tepe değer, açıklık."
+ ]
+}
