@@ -183,6 +183,10 @@ Deno.serve(async (req) => {
           gonderilen++;
         } catch (_) { hata++; }
       }
+      // Brevo 90 gün kullanılmayan anahtarı kapatır: hiç rapor gitmeyen haftada zararsız bir okuma yapılır
+      if (SAGLAYICI === "brevo" && gonderilen === 0) {
+        try { await fetch("https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=1", { headers: { "api-key": ANAHTAR, accept: "application/json" } }); } catch (_) { /* önemsiz */ }
+      }
       return yanit({ gonderilen, hata });
     }
     return yanit({ hata: "is" }, 400);
