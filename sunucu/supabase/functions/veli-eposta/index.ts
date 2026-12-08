@@ -41,7 +41,7 @@ async function gonder(kime: string, konu: string, html: string, metin: string, c
   let r: Response;
   if (SAGLAYICI === "brevo") {
     r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": ANAHTAR, "Content-Type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ sender: { name: "Matematik Yolu", email: GONDEREN }, to: [{ email: kime }], replyTo: { email: "destek@matematikyolu.com" }, subject: konu, htmlContent: html, textContent: metin, headers: basliklar }) });
+      body: JSON.stringify({ sender: { name: "Matematik Yolu", email: GONDEREN }, to: [{ email: kime }], replyTo: { email: "destek@matematikyolu.com" }, subject: konu, htmlContent: html, textContent: metin, ...(cikis ? { headers: basliklar } : {}) }) });   // Brevo boş headers nesnesini reddeder
   } else {
     r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${ANAHTAR}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: `Matematik Yolu <${GONDEREN}>`, to: [kime], reply_to: "destek@matematikyolu.com", subject: konu, html, text: metin, headers: basliklar }) });
