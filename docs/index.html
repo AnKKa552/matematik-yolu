@@ -1497,6 +1497,95 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
 #app.masa .nav button.on{color:var(--ti);background:var(--tt)}
 @media (max-width:359px){ #app:not(.masa) .nav button{font-size:11px} #app:not(.masa) .nav button .ic{width:40px} #app:not(.masa) .nav button.on .ic{width:48px} }
 @media (prefers-reduced-motion:reduce){ #app:not(.masa) .nav button .ic{transition:none} #app:not(.masa) .nav button.on.yeni .ic{animation:none} }
+
+/* ---------- Görsel tazeleme (08.12.2026): sekmeler "oyun" gibi görünsün ----------
+   Sorun: harita canlıyken Görev/Lig/Ben/Kitap soluk zemin + ince çizgili beyaz kartlardı (form gibi).
+   Çözüm: her sekmeye kendi renginde karakterli başlık sahnesi, kalın "basılır" kartlar, kapsül sayaçlar, matematik desenli zemin, ligde kürsü. */
+:root{--line2:#D4D0F0;--desen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%235B4BFF' stroke-width='3' stroke-linecap='round' opacity='.07'%3E%3Cpath d='M18 10v16M10 18h16M78 12l12 12M90 12L78 24M20 76h16M28 70v0M28 84v0M76 80h18M76 88h18'/%3E%3Ccircle cx='28' cy='70' r='1.5'/%3E%3Ccircle cx='28' cy='84' r='1.5'/%3E%3Cpath d='M52 50l8-12 8 12z'/%3E%3Ccircle cx='100' cy='60' r='6'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-theme="dark"]{--line2:#2C2952}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--line2:#2C2952}}
+body:has(.nav){background-image:var(--desen);background-size:120px 120px}  /* desen yalnız sekme ekranlarında; ders ekranı bilinçli olarak sade (dikkat) */
+.card{border-color:var(--line2);box-shadow:0 4px 0 var(--line2)}
+button.card{transition:transform .08s, box-shadow .08s}
+button.card:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 var(--line2)}
+.btn.ghost{border-color:var(--line2);box-shadow:0 4px 0 var(--line2)}
+
+/* Üst çubuk: sayaçlar kapsül içinde */
+.topbar{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.topbar button.stat{background:var(--surface);border:2px solid var(--line2);border-radius:999px;padding:4px 12px 4px 8px;box-shadow:0 3px 0 var(--line2);min-height:40px}
+.topbar button.stat:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line2)}
+.topbar .stat.fire{background:#FFF1E6;border-color:#FFD2B0;box-shadow:0 3px 0 #FFC08F}
+.topbar .stat.gem{background:#E6F7FF;border-color:#B5E6FB;box-shadow:0 3px 0 #94D9F7}
+:root[data-theme="dark"] .topbar .stat.fire,:root[data-theme="dark"] .topbar .stat.gem{background:var(--surface);border-color:var(--line2);box-shadow:0 3px 0 var(--line2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .topbar .stat.fire,:root:not([data-theme="light"]) .topbar .stat.gem{background:var(--surface);border-color:var(--line2);box-shadow:0 3px 0 var(--line2)}}
+.topbar .ring{width:30px;height:30px}
+
+/* Sekme sahnesi */
+.bant{position:relative;display:flex;align-items:flex-end;gap:8px;min-height:138px;margin:6px 0 16px;padding:18px 18px 18px;border-radius:26px;color:#fff;overflow:hidden;isolation:isolate;box-shadow:0 5px 0 var(--sd,rgba(0,0,0,.2))}
+.bant::before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--desen);background-size:120px 120px;filter:brightness(0) invert(1);opacity:.9;mix-blend-mode:soft-light}
+.bant::after{content:"";position:absolute;z-index:-1;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.38),rgba(255,255,255,0) 68%)}
+.bant-yazi{flex:1;min-width:0;align-self:center;position:relative;z-index:1}
+.bant h1{font-size:29px;line-height:1.05;letter-spacing:-.02em;text-shadow:0 2px 0 rgba(0,0,0,.18);overflow-wrap:anywhere}
+.bant p{margin:6px 0 0;font-size:14.5px;font-weight:800;opacity:.95;max-width:30ch}
+.bant-sag{flex:none;width:118px;align-self:flex-end;display:flex;justify-content:center;margin:-8px -6px -18px 0}
+.bant-img{width:132px;height:auto;display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+.bant-sag .dolap-pi{margin-bottom:6px}
+.bant-sag .mascot img{filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+.bant-kupa{font-size:92px;line-height:1;margin-bottom:12px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25));animation:float 3s ease-in-out infinite}
+.bant-bar{height:14px;margin-top:12px;border-radius:999px;background:rgba(0,0,0,.22);overflow:hidden;max-width:220px}
+.bant-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(180deg,#FFE680,#FFC531);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.bant-chip{margin-top:10px;background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.55);color:#fff;font-size:13px}
+.b-gorev{background:linear-gradient(120deg,#B33A0A 0%,#E2620F 55%,#FB923C 100%);--sd:#8F2E06}
+.b-lig{background:linear-gradient(120deg,#7C4A02 0%,#B07106 50%,#E5A50A 100%);--sd:#5E3800}
+.b-ben{background:linear-gradient(120deg,#9D1750 0%,#D02E7A 55%,#F472B6 100%);--sd:#7A0F3D}
+.b-kitap{background:linear-gradient(120deg,#0B5E57 0%,#0F8A7E 55%,#2DD4BF 100%);--sd:#08443F}
+.bant .tiers{margin:12px 0 0;max-width:250px;gap:2px}
+.bant .tier{font-size:22px}
+.bant .tier small{color:rgba(255,255,255,.85);font-size:9.5px}
+.bant .tier.on{transform:scale(1.18)}
+.bant .tier>span{opacity:.5}
+.bant .tier.on>span,.bant .tier.past>span{opacity:1}
+@media (max-width:360px){.bant h1{font-size:25px}.bant-sag{width:96px}.bant-img{width:108px}.bant-kupa{font-size:76px}}
+
+/* Lig kürsüsü: ilk 3 */
+.podyum{display:grid;grid-template-columns:1fr 1.12fr 1fr;align-items:end;gap:8px;margin:4px 0 14px}
+.lrow.pod{flex-direction:column;justify-content:flex-end;gap:3px;padding:0;border:0;background:none;text-align:center;min-width:0}
+.lrow.pod.p1{order:2}.lrow.pod.p2{order:1}.lrow.pod.p3{order:3}
+.lrow.pod .av{width:54px;height:54px;font-size:24px;border:4px solid #fff;box-shadow:0 3px 0 var(--line2)}
+.lrow.pod.p1 .av{width:66px;height:66px;font-size:30px;border-color:#FFC531}
+.pod-ad{font-size:14px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod-xp{font-size:12.5px;font-weight:900;color:var(--muted)}
+.pod-blok{width:100%;margin-top:4px;border-radius:16px 16px 8px 8px;display:grid;place-items:start center;padding-top:6px;font-size:28px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.p1 .pod-blok{height:92px;background:linear-gradient(180deg,#FFD54A,#E0A100);box-shadow:0 5px 0 #A87800}
+.p2 .pod-blok{height:68px;background:linear-gradient(180deg,#C9CEDB,#8E96AA);box-shadow:0 5px 0 #646C80}
+.p3 .pod-blok{height:52px;background:linear-gradient(180deg,#E6A56B,#B86A2C);box-shadow:0 5px 0 #864A1A}
+.lrow.pod.me .pod-ad{color:var(--brand-ink)}
+.lrow.pod.me .av{border-color:var(--brand)}
+.lrow{border:2px solid transparent}
+.lrow .av{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+
+/* Kartların içindekiler: kalın çubuklar ve renkli simge kutuları */
+.qbar{height:20px;border-radius:999px}
+.qbar i{background:linear-gradient(180deg,#FFE27A,#FFC531);box-shadow:inset 0 -3px 0 rgba(0,0,0,.1)}
+.bar{height:14px;border-radius:999px} .bar>i{background:linear-gradient(180deg,#7B6DFF,var(--brand));box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.prac .ic{box-shadow:inset 0 -4px 0 rgba(0,0,0,.08);border:2px solid rgba(0,0,0,.05)}
+.quest .qi{box-shadow:inset 0 -3px 0 rgba(0,0,0,.07)}
+.stats4>div{border-color:var(--line2);box-shadow:0 4px 0 var(--line2)}
+.stats4 span{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--surface2);box-shadow:inset 0 -3px 0 rgba(0,0,0,.06)}
+.badge{border-color:var(--line2);box-shadow:0 4px 0 var(--line2)}
+.sect{font-size:20px;margin:22px 0 10px}
+.seg{border:2px solid var(--line2)}
+.toc{border-color:var(--line2);box-shadow:0 4px 0 var(--line2)}
+@media (prefers-reduced-motion: reduce){.bant-kupa{animation:none}}
+.bant-yazi{text-align:left}
+.lrow.pod .muted{font-size:11px;margin-top:-3px}
+
+/* Ders ekranı: desen yok, yalnız şıklar ve ilerleme çubuğu biraz daha "oyun" (08.12.2026) */
+.opt{border-color:var(--line2);box-shadow:0 4px 0 var(--line2)}
+.opt:active{box-shadow:0 1px 0 var(--line2)}
+.opt .k{border-color:var(--line2)}
+.prog{height:18px;border-radius:999px}
+.prog>i{background:linear-gradient(180deg,#3FDB80,var(--ok));border-radius:999px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
 </style>
 </head>
 <body>
@@ -5873,6 +5962,8 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
   const unlocked = (sk) => { if (!sk.prereq.length || okulSet().has(sk.id)) return true; const p = A.st.skills[sk.prereq[0]]; return p.lessons > 0 || E.eff(p) >= 0.5 || A.st.skills[sk.id].n > 0 || E.eff(A.st.skills[sk.id]) >= 0.3; };
   const goalRing = () => { const v = Math.min(1, todayXP() / A.st.dailyGoal), r = 15, c = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 38 38" aria-label="Günlük hedef ${todayXP()}/${A.st.dailyGoal} XP"><circle cx="19" cy="19" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="19" cy="19" r="${r}" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - v)}" transform="rotate(-90 19 19)"/><image href="img/emo/high_voltage.webp" x="11" y="11" width="16" height="16"/></svg>`; };
   // Üst çubuk: her simgeye dokununca ne olduğunu kısa bir cümleyle söyler (çocuk 🧊'nin ne olduğunu bilemez)
+  // Sekme sahnesi (08.12.2026): her sekmenin kendi renginde, karakterli başlık bandı (haritadan çıkınca "oyun" hissi kopmasın)
+  const bant = (cls, baslik, alt, sag, ek = '') => `<header class="bant ${cls}"><div class="bant-yazi"><h1>${baslik}</h1>${alt ? `<p>${alt}</p>` : ''}${ek}</div><div class="bant-sag">${sag}</div></header>`;
   const topbar = () => `<div class="topbar"><button class="stat fire" data-act="ust" data-v="seri" aria-label="Seri"><span class="ic">🔥</span>${A.st.streak}</button><button class="stat gem" data-act="ust" data-v="elmas" aria-label="Elmas"><span class="ic">💎</span>${A.st.gems}</button><button class="stat" data-act="ust" data-v="hedef" aria-label="Günlük hedef">${(A.st.roket || {}).kalan > 0 ? '<span class="roket-rozet" aria-hidden="true">🚀</span>' : ''}${goalRing()}<span class="sm">${todayXP()}/${A.st.dailyGoal}</span></button><button class="stat" data-act="ust" data-v="koruyucu" aria-label="Seri koruyucu"><span class="ic">🧊</span>${A.st.freezes}</button></div>`;
   const UST = { seri: () => `🔥 Serin <b>${A.st.streak} gün</b>. Her gün en az bir ders yaparsan büyür.`, elmas: () => `💎 <b>${A.st.gems} elmasın</b> var. Ders sonundaki ve yoldaki sandıklardan kazanırsın. Seri koruyucu alırsın ya da Pi'ye kostüm alırsın (Pi'ye dokun).`,
     hedef: () => `⚡ Bugünkü hedefin: <b>${todayXP()}/${A.st.dailyGoal} XP</b>. Doğru cevaplarla dolar.${(A.st.roket || {}).kalan > 0 ? `<br>🚀 Roket Gücün açık: sonraki <b>${A.st.roket.kalan} dersinde 2 kat XP</b>!` : ''}`, koruyucu: () => `🧊 <b>${A.st.freezes} seri koruyucun</b> var. Ders yapamadığın gün kendiliğinden kullanılır, serin bozulmaz. En fazla ${E.KORUYUCU_EN_FAZLA} tane taşıyabilirsin.` };
@@ -6072,7 +6163,8 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
     const Q = E.quests(A.st), qrow = (q) => `<div class="quest ${q.ok ? 'done' : ''}"><div class="qi">${q.ikon}</div><div class="grow"><b>${q.ad}</b><div class="qbar"><i style="width:${Math.round(100 * q.v / q.hedef)}%"></i><span>${q.v} / ${q.hedef}</span></div></div><div class="qr">${q.ok ? '✅' : '🎁'}<small>${q.odul}💎</small></div></div>`;
     const mo = Q.month, now = new Date(), left = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
     const O = bugunOneri();
-    return `${topbar()}<div class="scroll">
+    const qOk = Q.list.filter(q => q.ok).length, hy = Math.min(100, Math.round(100 * todayXP() / A.st.dailyGoal));
+    return `${topbar()}<div class="scroll">${bant('b-gorev', 'Görevler', `Bugün ${todayXP()} / ${A.st.dailyGoal} XP · ${qOk}/${Q.list.length} günlük görev`, `<img class="bant-img" src="${PI_GORSEL}pi_roket.webp" alt="" width="132" height="132" decoding="async">`, `<div class="bant-bar" role="progressbar" aria-label="Günlük hedef" aria-valuenow="${hy}" aria-valuemin="0" aria-valuemax="100"><i style="width:${hy}%"></i></div>`)}
       ${O ? `<button class="card bugun" data-act="${O.act}" ${O.v ? `data-v="${O.v}"` : ''}><div class="sm bugun-ust">BUGÜN BUNU YAP</div><div class="row"><div class="bugun-ic">${O.ic}</div><div class="grow"><h3>${esc(O.t)}</h3><div class="muted sm">${O.n}</div></div><div class="bugun-git">Başla ›</div></div></button>` : ''}
       ${planKart()}
       ${hazineKart()}
@@ -6098,7 +6190,7 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
           const chips = it.sk.map(id => { const c = E.crowns(E.eff(A.st.skills[id])); return `<span class="skc ${c ? 'on' : ''}">${'⭐'.repeat(Math.min(c, 3)) || '○'} ${esc(SKILL[id].title)}</span>`; }).join('');
           return `<button class="tocrow ${it.tur}" ${act} ${act ? '' : 'disabled'}><span class="grow"><b>${t && t[1] && it.tur !== 'konu' ? t[0] + ' ' : ''}${esc(it.b)}</b>${it.tur === 'konu' ? `<span class="skcs">${chips}</span>` : t ? `<span class="muted sm">${t[2]}</span>` : ''}</span>${act ? '<span class="chev">›</span>' : ''}</button>`; }).join('')}</div>
         <div class="row" style="flex-wrap:wrap;gap:8px;margin:10px 0 4px"><a class="chip" href="${T.eba[0]}" target="_blank" rel="noopener">📺 EBA içeriği 1</a><a class="chip" href="${T.eba[1]}" target="_blank" rel="noopener">📺 EBA içeriği 2</a></div></div>`; };
-    return `${topbar()}<div class="scroll"><h2 class="sect">Kitaplarım <span class="muted sm">· Maarif Modeli 5. sınıf</span></h2>
+    return `${topbar()}<div class="scroll">${bant('b-kitap', 'Kitaplarım', 'Maarif Modeli 5. sınıf · iki kitabın bütün başlıkları', `<img class="bant-img" src="${PI_GORSEL}komsu_t2.webp" alt="" width="120" height="120" decoding="async">`)}
       <div class="seg">${[1, 2].map(n => `<button class="${n === b ? 'on' : ''}" data-act="book" data-v="${n}">📗 ${KITAP[n].ad}</button>`).join('')}</div>
       <p class="muted sm" style="margin:8px 0 12px">Maarif Modeli müfredatındaki her başlık burada, kendi anlatımımızla. Bir başlığa dokun, o konunun dersine git.</p>
       ${K.temalar.map(themeBlock).join('')}</div>${nav()}`;
@@ -6112,10 +6204,13 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
   function viewLeague() {
     const L0 = E.league(A.st), srv = CL && CL.lig, L = srv ? { tier: E.TIERS[srv[0].kademe || 0], daysLeft: L0.daysLeft, rows: srv.map(r => ({ name: r.ben ? ((A.st.profile && A.st.profile.name.split(' ')[0]) || 'Sen') : r.takma_ad, xp: r.xp, me: r.ben })) } : L0, colors = ['#5B4BFF', '#FF9F1C', '#14B8A6', '#EC4899', '#3B82F6', '#22C55E', '#8B5CF6', '#F97316', '#EAB308', '#0EA5E9'];
     const ti = A.st.league.tier || 0, last = A.st.league.last, gems = ['🥉', '🥈', '🥇', '💚', '💎'];
-    return `${topbar()}<div class="scroll"><div class="tiers">${E.TIERS.map((t, i) => `<div class="tier ${i === ti ? 'on' : i < ti ? 'past' : ''}"><span>${gems[i]}</span><small>${t}</small></div>`).join('')}</div>
-      <div class="center" style="margin:6px 0 10px"><h2>${L.tier} Ligi</h2><div class="muted sm">Hafta bitimine ${L.daysLeft} gün · İlk 3 yükselir${L.ilkHafta ? '' : ', son 3 düşer'}</div></div>
+    const av = (r, i) => `<div class="av" style="background:${colors[i % 10]}">${L.gercek && tlEmoji(r.name) ? tlEmoji(r.name) : esc(r.name[0])}</div>`;
+    const satir = (r, i) => i < 3
+      ? `<div class="lrow pod p${i + 1} ${r.me ? 'me' : ''}">${av(r, i)}<b class="pod-ad">${esc(r.name)}</b>${r.demo ? '<span class="muted sm">(demo)</span>' : ''}<span class="pod-xp">${r.xp} XP</span><div class="pod-blok"><span>${i + 1}</span></div></div>`
+      : `${i === 3 ? '<div class="zone up">▲ YÜKSELME BÖLGESİ ▲</div>' : ''}${i === 7 && !L.ilkHafta ? '<div class="zone down">▼ DÜŞME BÖLGESİ ▼</div>' : ''}<div class="lrow ${r.me ? 'me' : ''}"><div class="rk">${i + 1}</div>${av(r, i)}<div class="grow"><b>${esc(r.name)}</b>${r.demo ? ' <span class="muted sm">(demo)</span>' : ''}</div><b>${r.xp} XP</b></div>`;
+    return `${topbar()}<div class="scroll">${bant('b-lig', `${L.tier} Ligi`, `Hafta bitimine ${L.daysLeft} gün · ilk 3 yükselir${L.ilkHafta ? '' : ', son 3 düşer'}`, `<span class="bant-kupa">${gems[ti]}</span>`, `<div class="tiers">${E.TIERS.map((t, i) => `<div class="tier ${i === ti ? 'on' : i < ti ? 'past' : ''}"><span>${gems[i]}</span><small>${t}</small></div>`).join('')}</div>`)}
       ${last ? `<div class="speech" style="margin-bottom:10px">Geçen hafta <b>${last.rank}.</b> oldun${last.to > last.from ? ' ve <b>' + E.TIERS[last.to] + ' Ligi</b>\'ne yükseldin! 🎉' : last.to < last.from ? '; bu hafta geri dönme zamanı! 💪' : '.'}</div>` : ''}
-      ${tlSecKart()}<div class="card" style="padding:8px">${L.rows.map((r, i) => `${i === 3 ? '<div class="zone up">▲ YÜKSELME BÖLGESİ ▲</div>' : ''}${i === 7 && !L.ilkHafta ? '<div class="zone down">▼ DÜŞME BÖLGESİ ▼</div>' : ''}<div class="lrow ${r.me ? 'me' : ''}"><div class="rk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div><div class="av" style="background:${colors[i % 10]}">${L.gercek && tlEmoji(r.name) ? tlEmoji(r.name) : esc(r.name[0])}</div><div class="grow"><b>${esc(r.name)}</b>${r.demo ? ' <span class="muted sm">(demo)</span>' : ''}</div><b>${r.xp} XP</b></div>`).join('')}</div>
+      ${tlSecKart()}${L.rows.length ? `<div class="podyum">${L.rows.slice(0, 3).map(satir).join('')}</div>` : ''}${L.rows.length > 3 ? `<div class="card" style="padding:8px">${L.rows.slice(3).map((r, j) => satir(r, j + 3)).join('')}</div>` : ''}
       ${L.ilkHafta ? '<p class="center sm" style="font-weight:800">🌱 İlk haftan: bu hafta ligden düşmezsin. İlk 3\'e girersen yükselirsin!</p>' : ''}<p class="muted sm center">${srv ? 'Rakiplerin aynı ligdeki gerçek öğrenciler; sadece takma adları görünür.' : L.gercek ? '🧪 Test ligi: uygulamayı Play\'den kuran test kullanıcıları. Onlar seni yalnız rumuzunla ve bu haftaki XP\'nle görür.' : 'Rakipler örnek (demo) öğrencilerdir.'}</p>${L.gercek && tlAd() ? '<p class="center" style="margin:0"><button class="btn small ghost" data-act="tl-degis">✏️ Rumuzumu değiştir</button></p>' : ''}</div>${nav()}`;
   }
 
@@ -6133,7 +6228,7 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
       <li><b>Problem adımları:</b> atölyede her adımın ilk denemede doğru oranı. "Kendin dene", benzer yeni problemi tek başına çözmektir.</li>
       <li>XP çalışmayı ödüllendirir; öğrenmeyi gösteren ustalık ve ilk deneme oranıdır.</li></ul></details>`;
     const mis = fp.misList.slice(0, 6).map(m => `<div class="misrow"><span>${esc(m.t)}</span><span class="tag ${!m.active ? 'ok' : m.kesin ? 'warm' : ''}">${!m.active ? 'aştın ✓' : m.kesin ? 'çalışıyoruz' : 'göz kulak'}</span></div>`).join('') || '<div class="muted sm">Henüz bir tuzak görmedik. 🙌</div>';
-    return `${topbar()}<div class="scroll"><div class="row" style="margin:6px 0 14px">${dolapPi(70, 'happy')}<div class="grow"><h2>${esc(p.name || 'Öğrenci')} <button class="chip" data-act="oyuncu-ac" style="font-size:13px;vertical-align:middle">👥 ${E.profiller().liste.length > 1 ? 'Değiştir' : 'Kardeş ekle'}</button></h2><div class="muted sm">5. sınıf · ${A.st.xp} XP toplam</div></div></div>
+    return `${topbar()}<div class="scroll">${bant('b-ben', esc(p.name || 'Öğrenci'), `5. sınıf · ${A.st.xp} XP toplam`, dolapPi(104, 'happy'), `<button class="chip bant-chip" data-act="oyuncu-ac">👥 ${E.profiller().liste.length > 1 ? 'Değiştir' : 'Kardeş ekle'}</button>`)}
       <div class="stats4"><div><span>🔥</span><b>${A.st.streak} gün</b><small>Seri</small></div><div><span>⚡</span><b>${A.st.xp}</b><small>Toplam XP</small></div><div><span>🏆</span><b>${E.TIERS[A.st.league.tier || 0]}</b><small>Lig</small></div><div><span>🥇</span><b>${A.st.top3 || 0} kez</b><small>İlk 3</small></div><div><span>🎓</span><b>${Object.keys(A.st.trophies).length}/7</b><small>Bölge kupası</small></div><div><span>🛠️</span><b>${Object.keys(A.st.tasks).length}/7</b><small>Gerçek görev</small></div></div>
       <button class="card album-kart" data-act="album"><span class="album-ikon">📒</span><div class="grow" style="text-align:left"><b>Çıkartma albümüm</b><div class="qbar"><i style="--hedef:${Math.round(100 * cikSayisi() / CIK_TOPLAM)}%"></i><span>${cikSayisi()} / ${CIK_TOPLAM}</span></div></div><span>›</span></button>
       <div class="card"><h3>🧬 Öğrenme Parmak İzim</h3><p class="muted sm" style="margin:4px 0 10px">Sistem cevaplarından seni tanıyor ve anlatımı sana göre seçiyor.</p>

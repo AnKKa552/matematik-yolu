@@ -1497,6 +1497,95 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
 #app.masa .nav button.on{color:var(--ti);background:var(--tt)}
 @media (max-width:359px){ #app:not(.masa) .nav button{font-size:11px} #app:not(.masa) .nav button .ic{width:40px} #app:not(.masa) .nav button.on .ic{width:48px} }
 @media (prefers-reduced-motion:reduce){ #app:not(.masa) .nav button .ic{transition:none} #app:not(.masa) .nav button.on.yeni .ic{animation:none} }
+
+/* ---------- Görsel tazeleme (08.12.2026): sekmeler "oyun" gibi görünsün ----------
+   Sorun: harita canlıyken Görev/Lig/Ben/Kitap soluk zemin + ince çizgili beyaz kartlardı (form gibi).
+   Çözüm: her sekmeye kendi renginde karakterli başlık sahnesi, kalın "basılır" kartlar, kapsül sayaçlar, matematik desenli zemin, ligde kürsü. */
+:root{--line2:#D4D0F0;--desen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%235B4BFF' stroke-width='3' stroke-linecap='round' opacity='.07'%3E%3Cpath d='M18 10v16M10 18h16M78 12l12 12M90 12L78 24M20 76h16M28 70v0M28 84v0M76 80h18M76 88h18'/%3E%3Ccircle cx='28' cy='70' r='1.5'/%3E%3Ccircle cx='28' cy='84' r='1.5'/%3E%3Cpath d='M52 50l8-12 8 12z'/%3E%3Ccircle cx='100' cy='60' r='6'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-theme="dark"]{--line2:#2C2952}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--line2:#2C2952}}
+body:has(.nav){background-image:var(--desen);background-size:120px 120px}  /* desen yalnız sekme ekranlarında; ders ekranı bilinçli olarak sade (dikkat) */
+.card{border-color:var(--line2);box-shadow:0 4px 0 var(--line2)}
+button.card{transition:transform .08s, box-shadow .08s}
+button.card:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 var(--line2)}
+.btn.ghost{border-color:var(--line2);box-shadow:0 4px 0 var(--line2)}
+
+/* Üst çubuk: sayaçlar kapsül içinde */
+.topbar{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.topbar button.stat{background:var(--surface);border:2px solid var(--line2);border-radius:999px;padding:4px 12px 4px 8px;box-shadow:0 3px 0 var(--line2);min-height:40px}
+.topbar button.stat:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line2)}
+.topbar .stat.fire{background:#FFF1E6;border-color:#FFD2B0;box-shadow:0 3px 0 #FFC08F}
+.topbar .stat.gem{background:#E6F7FF;border-color:#B5E6FB;box-shadow:0 3px 0 #94D9F7}
+:root[data-theme="dark"] .topbar .stat.fire,:root[data-theme="dark"] .topbar .stat.gem{background:var(--surface);border-color:var(--line2);box-shadow:0 3px 0 var(--line2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .topbar .stat.fire,:root:not([data-theme="light"]) .topbar .stat.gem{background:var(--surface);border-color:var(--line2);box-shadow:0 3px 0 var(--line2)}}
+.topbar .ring{width:30px;height:30px}
+
+/* Sekme sahnesi */
+.bant{position:relative;display:flex;align-items:flex-end;gap:8px;min-height:138px;margin:6px 0 16px;padding:18px 18px 18px;border-radius:26px;color:#fff;overflow:hidden;isolation:isolate;box-shadow:0 5px 0 var(--sd,rgba(0,0,0,.2))}
+.bant::before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--desen);background-size:120px 120px;filter:brightness(0) invert(1);opacity:.9;mix-blend-mode:soft-light}
+.bant::after{content:"";position:absolute;z-index:-1;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.38),rgba(255,255,255,0) 68%)}
+.bant-yazi{flex:1;min-width:0;align-self:center;position:relative;z-index:1}
+.bant h1{font-size:29px;line-height:1.05;letter-spacing:-.02em;text-shadow:0 2px 0 rgba(0,0,0,.18);overflow-wrap:anywhere}
+.bant p{margin:6px 0 0;font-size:14.5px;font-weight:800;opacity:.95;max-width:30ch}
+.bant-sag{flex:none;width:118px;align-self:flex-end;display:flex;justify-content:center;margin:-8px -6px -18px 0}
+.bant-img{width:132px;height:auto;display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+.bant-sag .dolap-pi{margin-bottom:6px}
+.bant-sag .mascot img{filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+.bant-kupa{font-size:92px;line-height:1;margin-bottom:12px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25));animation:float 3s ease-in-out infinite}
+.bant-bar{height:14px;margin-top:12px;border-radius:999px;background:rgba(0,0,0,.22);overflow:hidden;max-width:220px}
+.bant-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(180deg,#FFE680,#FFC531);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.bant-chip{margin-top:10px;background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.55);color:#fff;font-size:13px}
+.b-gorev{background:linear-gradient(120deg,#B33A0A 0%,#E2620F 55%,#FB923C 100%);--sd:#8F2E06}
+.b-lig{background:linear-gradient(120deg,#7C4A02 0%,#B07106 50%,#E5A50A 100%);--sd:#5E3800}
+.b-ben{background:linear-gradient(120deg,#9D1750 0%,#D02E7A 55%,#F472B6 100%);--sd:#7A0F3D}
+.b-kitap{background:linear-gradient(120deg,#0B5E57 0%,#0F8A7E 55%,#2DD4BF 100%);--sd:#08443F}
+.bant .tiers{margin:12px 0 0;max-width:250px;gap:2px}
+.bant .tier{font-size:22px}
+.bant .tier small{color:rgba(255,255,255,.85);font-size:9.5px}
+.bant .tier.on{transform:scale(1.18)}
+.bant .tier>span{opacity:.5}
+.bant .tier.on>span,.bant .tier.past>span{opacity:1}
+@media (max-width:360px){.bant h1{font-size:25px}.bant-sag{width:96px}.bant-img{width:108px}.bant-kupa{font-size:76px}}
+
+/* Lig kürsüsü: ilk 3 */
+.podyum{display:grid;grid-template-columns:1fr 1.12fr 1fr;align-items:end;gap:8px;margin:4px 0 14px}
+.lrow.pod{flex-direction:column;justify-content:flex-end;gap:3px;padding:0;border:0;background:none;text-align:center;min-width:0}
+.lrow.pod.p1{order:2}.lrow.pod.p2{order:1}.lrow.pod.p3{order:3}
+.lrow.pod .av{width:54px;height:54px;font-size:24px;border:4px solid #fff;box-shadow:0 3px 0 var(--line2)}
+.lrow.pod.p1 .av{width:66px;height:66px;font-size:30px;border-color:#FFC531}
+.pod-ad{font-size:14px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod-xp{font-size:12.5px;font-weight:900;color:var(--muted)}
+.pod-blok{width:100%;margin-top:4px;border-radius:16px 16px 8px 8px;display:grid;place-items:start center;padding-top:6px;font-size:28px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.p1 .pod-blok{height:92px;background:linear-gradient(180deg,#FFD54A,#E0A100);box-shadow:0 5px 0 #A87800}
+.p2 .pod-blok{height:68px;background:linear-gradient(180deg,#C9CEDB,#8E96AA);box-shadow:0 5px 0 #646C80}
+.p3 .pod-blok{height:52px;background:linear-gradient(180deg,#E6A56B,#B86A2C);box-shadow:0 5px 0 #864A1A}
+.lrow.pod.me .pod-ad{color:var(--brand-ink)}
+.lrow.pod.me .av{border-color:var(--brand)}
+.lrow{border:2px solid transparent}
+.lrow .av{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+
+/* Kartların içindekiler: kalın çubuklar ve renkli simge kutuları */
+.qbar{height:20px;border-radius:999px}
+.qbar i{background:linear-gradient(180deg,#FFE27A,#FFC531);box-shadow:inset 0 -3px 0 rgba(0,0,0,.1)}
+.bar{height:14px;border-radius:999px} .bar>i{background:linear-gradient(180deg,#7B6DFF,var(--brand));box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.prac .ic{box-shadow:inset 0 -4px 0 rgba(0,0,0,.08);border:2px solid rgba(0,0,0,.05)}
+.quest .qi{box-shadow:inset 0 -3px 0 rgba(0,0,0,.07)}
+.stats4>div{border-color:var(--line2);box-shadow:0 4px 0 var(--line2)}
+.stats4 span{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--surface2);box-shadow:inset 0 -3px 0 rgba(0,0,0,.06)}
+.badge{border-color:var(--line2);box-shadow:0 4px 0 var(--line2)}
+.sect{font-size:20px;margin:22px 0 10px}
+.seg{border:2px solid var(--line2)}
+.toc{border-color:var(--line2);box-shadow:0 4px 0 var(--line2)}
+@media (prefers-reduced-motion: reduce){.bant-kupa{animation:none}}
+.bant-yazi{text-align:left}
+.lrow.pod .muted{font-size:11px;margin-top:-3px}
+
+/* Ders ekranı: desen yok, yalnız şıklar ve ilerleme çubuğu biraz daha "oyun" (08.12.2026) */
+.opt{border-color:var(--line2);box-shadow:0 4px 0 var(--line2)}
+.opt:active{box-shadow:0 1px 0 var(--line2)}
+.opt .k{border-color:var(--line2)}
+.prog{height:18px;border-radius:999px}
+.prog>i{background:linear-gradient(180deg,#3FDB80,var(--ok));border-radius:999px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
 </style>
 <style>/* Öğretmen inceleme paneli — uygulamanın renk belirteçlerini kullanır (style.css :root) */
 body.ogretmen{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;margin:0;padding:0 0 40px}
@@ -4520,7 +4609,7 @@ body.ogretmen{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui
    ========================================================= */
 (function () {
   const G = window, U = G.MY_U, GEN = G.MY_GEN, MIS = G.MY_MIS, HATA = G.MY_HATA, ATOLYE = G.MY_ATOLYE, CUR = G.MY_CUR;
-  const SURUM = '2026-11-21 6022509', CFG = G.MY_CONFIG || {}, KOD = (new URLSearchParams(location.search).get('kod') || '').trim();
+  const SURUM = '2026-12-08 53ff131', CFG = G.MY_CONFIG || {}, KOD = (new URLSearchParams(location.search).get('kod') || '').trim();
   const KAYIT = 'ogr_inceleme_' + KOD, el = document.getElementById('panel');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 

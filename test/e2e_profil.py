@@ -119,7 +119,7 @@ async def main():
         await d.fill('#f-pd-ad', 'ayşe'); await d.check('#f-pd-onay'); await d.click('[data-act=pd-katil]'); await d.wait_for_timeout(700)
         ok(await d.evaluate("window.MY_APP.st.profile.name") == 'Ayşe' and await d.evaluate("JSON.parse(localStorage.getItem('matematik_yolu_profiller')).liste.length") == 3 and len(KAT) == 3, 'Davette var olan rumuz o çocuğun kaydına döner')
         # Bağlantısız tek çocuklu telefonda seçici açılmaz (yukarıda), Ben başlığında değiştir düğmesi
-        await ben(d); ok(await d.query_selector('.prof-top [data-act=oyuncu-ac], h2 [data-act=oyuncu-ac]') is not None, 'Ben başlığında oyuncu değiştir düğmesi')
+        await ben(d); ok(await d.query_selector('.bant [data-act=oyuncu-ac], h2 [data-act=oyuncu-ac]') is not None, 'Ben başlığında oyuncu değiştir düğmesi')
         # Vitrin (tanıtım): ilk kez gelen ziyaretçiye görünür; başla deyince kayda geçer ve bir daha gelmez; pilot bağlantısında görünmez
         v = await (await b.new_context(service_workers='block', viewport={'width': 390, 'height': 844})).new_page(); await v.goto(APP); await v.wait_for_timeout(700)
         ok(await v.query_selector('.vt') is not None, 'İlk ziyarette vitrin görünür')
