@@ -103,7 +103,6 @@ begin
   b := encode(extensions.gen_random_bytes(32), 'hex');
   insert into ogretmen_oturum (belirtec_ozet, ogretmen_id, bitis) values (encode(extensions.digest(b, 'sha256'), 'hex'), o.id, now() + interval '14 days');
   update ogretmen set yanlis = 0, kilit = null, son_giris = now() where id = o.id;
-  delete from ogretmen_oturum where ogretmen_id = o.id and bitis < now();
   return jsonb_build_object('ok', true, 'belirtec', b, 'ad', o.ad);
 end $$;
 
