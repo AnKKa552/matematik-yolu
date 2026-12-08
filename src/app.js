@@ -787,7 +787,7 @@
     const O = bugunOneri();
     const qOk = Q.list.filter(q => q.ok).length, hy = Math.min(100, Math.round(100 * todayXP() / A.st.dailyGoal));
     return `${topbar()}<div class="scroll">${bant('b-gorev', 'Görevler', `Bugün ${todayXP()} / ${A.st.dailyGoal} XP · ${qOk}/${Q.list.length} günlük görev`, `<img class="bant-img" src="${PI_GORSEL}pi_roket.webp" alt="" width="132" height="132" decoding="async">`, `<div class="bant-bar" role="progressbar" aria-label="Günlük hedef" aria-valuenow="${hy}" aria-valuemin="0" aria-valuemax="100"><i style="width:${hy}%"></i></div>`)}
-      ${O ? `<button class="card bugun" data-act="${O.act}" ${O.v ? `data-v="${O.v}"` : ''}><div class="sm bugun-ust">BUGÜN BUNU YAP</div><div class="row"><div class="bugun-ic">${O.ic}</div><div class="grow"><h3>${esc(O.t)}</h3><div class="muted sm">${O.n}</div></div><div class="bugun-git">Başla ›</div></div></button>` : ''}
+      ${O ? `<button class="card bugun" data-act="${O.act}" ${O.v ? `data-v="${O.v}"` : ''}><img class="bugun-pi" src="${PI_GORSEL}pi_konus.webp" alt="" width="64" height="64" decoding="async"><div class="sm bugun-ust">BUGÜN BUNU YAP</div><div class="row"><div class="bugun-ic">${O.ic}</div><div class="grow"><h3>${esc(O.t)}</h3><div class="muted sm">${O.n}</div></div><div class="bugun-git">Başla ›</div></div></button>` : ''}
       ${planKart()}
       ${hazineKart()}
       <div class="mbanner"><div class="grow"><div class="sm" style="font-weight:900;opacity:.9">${left} GÜN KALDI</div><h2>${mo.ad}</h2><div class="sm" style="font-weight:800">Günlük görevleri tamamla, ${mo.hedef} göreve ulaş!</div><div class="qbar light"><i style="width:${Math.min(100, Math.round(100 * mo.done / mo.hedef))}%"></i><span>${mo.done} / ${mo.hedef}</span></div></div>${mascot(mo.claimed ? 'happy' : '', 70)}</div>
@@ -887,7 +887,7 @@
   const pinOzet = (tuz, pin) => { let h = 2166136261 >>> 0; const m = 'my-veli|' + tuz + '|' + pin; for (let k = 0; k < 2000; k++) for (let i = 0; i < m.length; i++) { h ^= m.charCodeAt(i) + k; h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
   function veliKapisi() {
     const V = A.st.veli, ad = esc((A.st.profile || {}).name || 'Çocuğunuz');
-    const ust = `<div class="center" style="margin:10px 0 6px;font-size:44px">🔒</div><h2 class="center">Veli alanı</h2>
+    const ust = `${bant('b-veli', 'Veli alanı', 'Haftalık rapor, yedek ve izinler burada. Anne-babalar için.', '<span class="bant-kupa">🔒</span>')}
       <div class="card veli-cocuk"><b>Merhaba ${ad}! 🙂</b> Burası anne-baban için. Kendi gelişimini görmek istersen <b>Ben</b> sekmesine bak.<button class="btn small" style="margin-top:10px" data-act="tab" data-v="profil">🧠 Ben sekmesine git</button></div>`;
     if (!V || !V.pin) return `${topbar()}<div class="scroll">${ust}
       <div class="card"><b>Velisi misiniz? Önce bir şifre belirleyin.</b><p class="muted sm" style="margin:6px 0 10px">Haftalık gelişim raporu, veli bilgileri ve onaylar bu şifrenin arkasında durur. 4 rakam; çocuğunuzun bilmediği bir şifre seçin.</p>
@@ -1537,7 +1537,7 @@
     const p = A.st.profile || {}, R = E.parentReport(A.st), txt = R.text;
     const phone = String(p.parentPhone || '').replace(/\D/g, ''), intl = phone.startsWith('90') ? phone : phone.startsWith('0') ? '9' + phone : phone.length === 10 ? '90' + phone : phone;
     const wa = `https://wa.me/${intl}?text=${encodeURIComponent(txt)}`, tg = `https://t.me/share/url?url=${encodeURIComponent('Matematik Yolu')}&text=${encodeURIComponent(txt)}`, mail = `mailto:${encodeURIComponent(p.parentEmail || '')}?subject=${encodeURIComponent('Matematik Yolu – Haftalık Rapor: ' + (p.name || ''))}&body=${encodeURIComponent(txt)}`;
-    return `${topbar()}<div class="scroll"><div class="row" style="align-items:center"><h2 class="sect grow">Veli Raporu</h2><button class="btn ghost small" data-act="veli-kilitle" aria-label="Veli alanını kilitle">🔒 Kilitle</button></div>
+    return `${topbar()}<div class="scroll">${bant('b-veli', 'Veli Raporu', `${esc(p.name || 'Çocuğunuz')} · bu hafta ${R.mins} dk · ${R.daysActive}/7 gün`, '<span class="bant-kupa">📊</span>', '<button class="chip bant-chip" data-act="veli-kilitle" aria-label="Veli alanını kilitle">🔒 Kilitle</button>')}
       <div class="kv" style="margin-bottom:12px"><div class="card"><span class="muted sm">Bu hafta</span><b>${R.mins} dk</b></div><div class="card"><span class="muted sm">Doğruluk</span><b>%${R.acc}</b></div><div class="card"><span class="muted sm">Aktif gün</span><b>${R.daysActive}/7</b></div><div class="card"><span class="muted sm">Çözülen soru</span><b>${R.qn}</b></div></div>
       ${veliGorsel(R)}
       <details class="card rmetin"><summary><b>📝 Gönderilecek mesaj metni</b> <span class="muted sm">(WhatsApp/e-posta ile bu gider)</span></summary><pre class="report">${esc(txt)}</pre></details>
@@ -1813,7 +1813,7 @@
     const isaret = (t) => { const a = (135 + 270 * t) * Math.PI / 180; return `<circle cx="${110 + R * Math.cos(a)}" cy="${110 + R * Math.sin(a)}" r="9" class="isaret ${r.acc >= t ? 'on' : ''}"/>`; };
     const gosterge = yildizli ? `<div class="skor"><svg viewBox="0 0 220 200" aria-hidden="true"><circle cx="110" cy="110" r="${R}" class="yay-bos" stroke-dasharray="${yay} ${C}" transform="rotate(135 110 110)"/><circle cx="110" cy="110" r="${R}" class="yay-dolu" style="--yay:${yay};--dolu:${dolu}" stroke-dasharray="${dolu} ${C}" transform="rotate(135 110 110)"/>${isaret(0.0001)}${isaret(0.7)}${isaret(0.9)}</svg>
       <div class="skor-ic"><div class="skor-et">Puan</div><div class="skor-sayi" data-sayac="${ses.xp}">0</div></div>
-      <div class="yildizlar">${[1, 2, 3].map(i => `<span class="yildiz ${i <= ys ? 'on' : ''}" style="animation-delay:${0.9 + i * 0.35}s">★</span>`).join('')}</div></div>` : mascot('happy', 130);
+      <div class="skor-pi" aria-hidden="true">${giyiliPi(96, 'happy')}</div><div class="yildizlar">${[1, 2, 3].map(i => `<span class="yildiz ${i <= ys ? 'on' : ''}" style="animation-delay:${0.9 + i * 0.35}s">★</span>`).join('')}</div></div>` : mascot('happy', 130);
     return `<div class="end">${gosterge}<h1>${title}</h1>${altBaslik ? `<div class="end-alt">${altBaslik}</div>` : ''}
       <div class="tiles"><div class="tile gold"><div class="h">XP</div><div class="v">⚡ ${ses.xp}</div></div><div class="tile okt"><div class="h">Doğruluk</div><div class="v">🎯 %${acc}</div></div><div class="tile bl"><div class="h">Süre</div><div class="v">⏱ ${mins} dk</div></div></div>
       ${r.temel ? (r.temel.sonuc === 'eksik' ? `<div class="card temel-sonuc"><div class="temel-ic">🧱</div><div><b>Pi bir şey fark etti!</b><div class="sm">«${esc(SKILL[r.temel.sk].title)}» konusundaki zorluğun sebebi «${esc(SKILL[r.temel.pre].title)}» olabilir. Onu haftalık planına ekledim. Temel sağlamlaşınca bu konu da kolaylaşacak.</div></div></div>` : `<div class="card temel-sonuc iyi"><div class="temel-ic">💪</div><div><b>Temelin sağlam!</b><div class="sm">«${esc(SKILL[r.temel.pre].title)}» sorularını doğru yaptın. «${esc(SKILL[r.temel.sk].title)}» biraz daha pratikle oturacak.</div></div></div>`) : ''}
@@ -2147,6 +2147,7 @@
     const masa = !A.secici && !pilotDavetGoster() && !vitrinGoster() && !!A.st.profile && A.view !== 'lesson' && A.view !== 'end' && masaGenis();
     if (masa) h += yanPanel();
     $app.classList.toggle('masa', !!masa);
+    document.body.classList.toggle('desenli', h.includes('<nav class="nav"') && A.tab !== 'yol');  // matematik deseni yalnız sekme ekranlarında (:has() seçicisi zayıf telefonda kaydırmayı yavaşlattı)
     $app.classList.toggle('ders-genis', !A.secici && !!A.st.profile && (A.view === 'lesson' || A.view === 'end') && dersGenis());
     if (A.modal) h += '<div class="modal-bg" data-act="close-modal"></div>' + A.modal;
     if (A.sahne) h += `<div class="ss-tam" role="dialog" aria-label="Sandık">${sandikSahneHtml(A.sahne, 'sahne-kapat')}</div>`;

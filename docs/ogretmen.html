@@ -1504,14 +1504,13 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
 :root{--line2:#D4D0F0;--desen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%235B4BFF' stroke-width='3' stroke-linecap='round' opacity='.07'%3E%3Cpath d='M18 10v16M10 18h16M78 12l12 12M90 12L78 24M20 76h16M28 70v0M28 84v0M76 80h18M76 88h18'/%3E%3Ccircle cx='28' cy='70' r='1.5'/%3E%3Ccircle cx='28' cy='84' r='1.5'/%3E%3Cpath d='M52 50l8-12 8 12z'/%3E%3Ccircle cx='100' cy='60' r='6'/%3E%3C/g%3E%3C/svg%3E")}
 :root[data-theme="dark"]{--line2:#2C2952}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--line2:#2C2952}}
-body:has(.nav){background-image:var(--desen);background-size:120px 120px}  /* desen yalnız sekme ekranlarında; ders ekranı bilinçli olarak sade (dikkat) */
+body.desenli{background-image:var(--desen);background-size:120px 120px}  /* desen yalnız sekme ekranlarında; ders ekranı bilinçli olarak sade (dikkat) */
 .card{border-color:var(--line2);box-shadow:0 4px 0 var(--line2)}
 button.card{transition:transform .08s, box-shadow .08s}
 button.card:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 var(--line2)}
 .btn.ghost{border-color:var(--line2);box-shadow:0 4px 0 var(--line2)}
 
 /* Üst çubuk: sayaçlar kapsül içinde */
-.topbar{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .topbar button.stat{background:var(--surface);border:2px solid var(--line2);border-radius:999px;padding:4px 12px 4px 8px;box-shadow:0 3px 0 var(--line2);min-height:40px}
 .topbar button.stat:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line2)}
 .topbar .stat.fire{background:#FFF1E6;border-color:#FFD2B0;box-shadow:0 3px 0 #FFC08F}
@@ -1586,6 +1585,20 @@ button.card:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 
 .opt .k{border-color:var(--line2)}
 .prog{height:18px;border-radius:999px}
 .prog>i{background:linear-gradient(180deg,#3FDB80,var(--ok));border-radius:999px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.b-veli{background:linear-gradient(120deg,#163E8C 0%,#1D5BD0 55%,#60A5FA 100%);--sd:#0F2C66}
+/* «Bugün bunu yap»: sayfanın tek "yap" kartı, mor zeminli ve Pi'li (08.12.2026) */
+.card.bugun{position:relative;overflow:visible;margin-top:30px;background:linear-gradient(135deg,#3B2CC9,#5B4BFF 60%,#7C6CFF);border:0;box-shadow:0 5px 0 #2A1F96;color:#fff;padding-right:16px}
+.card.bugun .bugun-ust{color:#FFE27A}
+.card.bugun .muted{color:rgba(255,255,255,.92)}
+.card.bugun .bugun-ic{background:rgba(255,255,255,.2);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.card.bugun .bugun-git{background:#FFC531;color:#3A2600;box-shadow:0 4px 0 #C98F00}
+.card.bugun:active{transform:translateY(3px);box-shadow:0 2px 0 #2A1F96}
+.bugun-pi{position:absolute;right:10px;top:-34px;width:64px;height:auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2));pointer-events:none}
+/* Ders sonu: Pi göstergenin yanında sevinir (08.12.2026) */
+.skor{position:relative}
+.skor-pi{position:absolute;right:-82px;bottom:-30px;animation:float 2.6s ease-in-out infinite}
+@media (max-width:380px){.skor-pi{right:-62px}.skor-pi .mascot{width:78px!important}}
+@media (prefers-reduced-motion: reduce){.skor-pi{animation:none}}
 </style>
 <style>/* Öğretmen inceleme paneli — uygulamanın renk belirteçlerini kullanır (style.css :root) */
 body.ogretmen{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;margin:0;padding:0 0 40px}
@@ -4609,7 +4622,7 @@ body.ogretmen{background:var(--bg);color:var(--ink);font-family:Nunito,system-ui
    ========================================================= */
 (function () {
   const G = window, U = G.MY_U, GEN = G.MY_GEN, MIS = G.MY_MIS, HATA = G.MY_HATA, ATOLYE = G.MY_ATOLYE, CUR = G.MY_CUR;
-  const SURUM = '2026-12-08 53ff131', CFG = G.MY_CONFIG || {}, KOD = (new URLSearchParams(location.search).get('kod') || '').trim();
+  const SURUM = '2026-12-08 aa14e86', CFG = G.MY_CONFIG || {}, KOD = (new URLSearchParams(location.search).get('kod') || '').trim();
   const KAYIT = 'ogr_inceleme_' + KOD, el = document.getElementById('panel');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
