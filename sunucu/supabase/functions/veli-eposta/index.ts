@@ -121,8 +121,10 @@ Deno.serve(async (req) => {
       const tok = belirtec();
       const alanlar = { eposta, ad, riza, riza_at: new Date().toISOString(), onay_ozet: await ozet(tok), dogrulama_n: n + 1, dogrulama_gun: gun,
         onaylandi: s && s.eposta === eposta ? s.onaylandi : null };
-      if (s) await sb.from("veli_eposta").update(alanlar).eq("id", s.id);
-      else await sb.from("veli_eposta").insert({ cihaz, gizli_ozet: await ozet(gizli), ...alanlar });
+      // Yazma hatası sessiz kalmasın: kayıt yoksa onay bağlantısı «geçerli değil» der (08.12.2026'da yaşandı).
+      const { error: yazHata } = s ? await sb.from("veli_eposta").update(alanlar).eq("id", s.id)
+        : await sb.from("veli_eposta").insert({ cihaz, gizli_ozet: await ozet(gizli), ...alanlar });
+      if (yazHata) throw new Error("kayıt: " + yazHata.message);
       if (alanlar.onaylandi) return yanit({ ok: true, eposta: maskele(eposta), onayli: true });
       const e = dogrulamaEpostasi(ad, `${SITE}/eposta/?onay=${tok}`);
       await gonder(eposta, "Matematik Yolu: e-posta adresinizi onaylayın", e.html, e.metin);
@@ -134,7 +136,8 @@ Deno.serve(async (req) => {
       if (!/^[A-Za-z0-9_-]{20,64}$/.test(tok)) return yanit({ hata: "gecersiz" });
       const { data: s } = await sb.from("veli_eposta").select("id,eposta,olusturma").eq("onay_ozet", await ozet(tok)).maybeSingle();
       if (!s) return yanit({ hata: "gecersiz" });
-      await sb.from("veli_eposta").update({ onaylandi: new Date().toISOString(), onay_ozet: null }).eq("id", s.id);
+      const { error: onayHata } = await sb.from("veli_eposta").update({ onaylandi: new Date().toISOString(), onay_ozet: null }).eq("id", s.id);
+      if (onayHata) throw new Error("onay: " + onayHata.message);
       return yanit({ ok: true, eposta: maskele(s.eposta) });
     }
 
