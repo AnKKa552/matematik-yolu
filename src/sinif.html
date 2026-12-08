@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Öğretmen paneli · Matematik Yolu</title>
+<meta name="description" content="Matematik Yolu öğretmen sınıf paneli: öğrencilerinizin konu ilerlemesi ve kavram yanılgıları.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://yrhegvpzmjqrwdgrjfer.supabase.co; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../img/simge2_192.png" type="image/png">
+<style>
+:root{--bg:#f6f5ff;--kart:#fff;--yazi:#1d1b2e;--soluk:#5c5875;--ana:#4a3ae0;--cizgi:#e4e1f5;--ok:#13804a;--bad:#c0262d;--sari:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--bg:#121022;--kart:#1c1932;--yazi:#ecebf7;--soluk:#a9a5c4;--ana:#a69dff;--cizgi:#2e2a4a;--ok:#4ade80;--bad:#f87171;--sari:#facc15}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--yazi);font:16px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+body.gizli{visibility:hidden}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.4rem;margin:0}
+h2{font-size:1.15rem;margin:0 0 10px}
+h3{font-size:1rem;margin:14px 0 8px}
+a{color:var(--ana)}
+.ust{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.ust .bosluk{flex:1}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800}
+.logo img{width:36px;height:36px;border-radius:10px}
+.kart{background:var(--kart);border:2px solid var(--cizgi);border-radius:16px;padding:16px;margin-bottom:14px}
+.dar{max-width:440px;margin:6vh auto 0}
+label{display:block;font-weight:700;font-size:.92rem;margin:12px 0 4px}
+input{width:100%;font:inherit;padding:11px 12px;border:2px solid var(--cizgi);border-radius:12px;background:var(--bg);color:var(--yazi)}
+input:focus,button:focus-visible{outline:3px solid var(--ana);outline-offset:1px}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:var(--ana);color:#fff;min-height:44px}
+@media (prefers-color-scheme:dark){button{color:#121022}}
+button.ikincil{background:transparent;color:var(--ana);border:2px solid var(--cizgi)}
+button.tehlike{background:transparent;color:var(--bad);border:2px solid var(--cizgi)}
+button[disabled]{opacity:.6;cursor:default}
+.tam{width:100%;margin-top:16px}
+.hata{color:var(--bad);font-weight:700;margin-top:10px;min-height:1.4em}
+.not{color:var(--soluk);font-size:.9rem}
+.sekme{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sekme button.secili{outline:3px solid var(--ana);outline-offset:1px}
+.kod{font:800 1.6rem/1 ui-monospace,Menlo,monospace;letter-spacing:.15em;background:var(--bg);border:2px dashed var(--ana);border-radius:12px;padding:10px 14px;display:inline-block}
+.sayilar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.sayi{background:var(--kart);border:2px solid var(--cizgi);border-radius:14px;padding:12px 14px}
+.sayi b{display:block;font-size:1.6rem;line-height:1.1}
+.sayi span{color:var(--soluk);font-size:.88rem}
+.tablo{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--cizgi);vertical-align:middle}
+th{color:var(--soluk);font-weight:700;white-space:nowrap}
+td.s{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tik{cursor:pointer}
+tr.tik:hover td{background:var(--bg)}
+.isi{display:inline-block;min-width:38px;text-align:center;border-radius:8px;padding:2px 4px;font-weight:800;font-size:.82rem;font-variant-numeric:tabular-nums}
+.i0{background:transparent;color:var(--soluk);border:1px dashed var(--cizgi)}
+.i1{background:#fde2e2;color:#8f1d1d}.i2{background:#fff0c2;color:#6b4a00}.i3{background:#d9f2e3;color:#0d5c33}.i4{background:#b5e8c9;color:#0a4a29}
+.etk{display:inline-block;font-size:.8rem;padding:2px 8px;border-radius:99px;border:1px solid var(--cizgi);color:var(--soluk);white-space:nowrap;margin:2px 4px 2px 0}
+.bos{color:var(--soluk);font-style:italic}
+.cubuk{display:inline-block;height:10px;border-radius:6px;background:var(--ana);vertical-align:middle}
+details summary{cursor:pointer;font-weight:700;color:var(--ana)}
+.satir{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body class="gizli">
+<main id="m"></main>
+<script src="../config.js"></script>
+<script>
+(function () {
+  'use strict';
+  if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { } return; }
+  document.body.classList.remove('gizli');
+  var ADLAR = /*ADLAR*/{};
+  var CFG = window.MY_CONFIG || {}, m = document.getElementById('m');
+  var ANAHTAR = 'my_ogretmen_oturum', D = { veri: null, sinif: null, ogr: null, tema: null };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var oturum = function () { try { return localStorage.getItem(ANAHTAR) || ''; } catch (e) { return ''; } };
+  var oturumYaz = function (b) { try { if (b) localStorage.setItem(ANAHTAR, b); else localStorage.removeItem(ANAHTAR); } catch (e) { } };
+  var rpc = function (fn, body) {
+    return fetch(CFG.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+      headers: { apikey: CFG.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error('sunucu ' + r.status); return r.json(); });
+  };
+  var becAd = function (id) { return (ADLAR.beceri && ADLAR.beceri[id]) || id; };
+  var misAd = function (id) { return (ADLAR.mis && ADLAR.mis[id]) || id; };
+  var TEMA = ADLAR.tema || [];
+  var HATA = { yanlis: 'Kullanıcı adı ya da şifre yanlış. 5 yanlış denemeden sonra giriş 30 dakika kapanır.', sinir: 'Bu ağdan bugün çok fazla deneme yapıldı. Yarın yeniden deneyin.',
+    kullanici: 'Kullanıcı adı 3–30 karakter olmalı: küçük harf, rakam, nokta, tire ya da alt çizgi.', ad: 'Adınızı yazın.',
+    sifre: 'Şifre en az 10 karakter olmalı, harf ve rakam içermeli, kullanıcı adınızı içermemeli.', alinmis: 'Bu kullanıcı adı alınmış. Başka bir ad seçin.',
+    oturum: 'Oturumunuz kapandı. Yeniden giriş yapın.', cok: 'En çok 20 sınıf açabilirsiniz.' };
+  var yuzde = function (v) { return v == null ? '–' : '%' + v; };
+  var isiSinif = function (v) { return v == null ? 'i0' : v < 35 ? 'i1' : v < 60 ? 'i2' : v < 85 ? 'i3' : 'i4'; };
+  var tarih = function (t) { if (!t) return '–'; var d = new Date(t); return isNaN(d) ? '–' : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }); };
+  var gunOnce = function (iso) { if (!iso) return null; var d = new Date(iso + 'T12:00:00'); return Math.round((Date.now() - d) / 864e5); };
+  var sonYazi = function (o) { var g = o && gunOnce(o.son); return g == null ? 'henüz ders yok' : g <= 0 ? 'bugün' : g === 1 ? 'dün' : g + ' gün önce'; };
+  // Tema ortalaması: o temada çalışılan konuların ustalık ortalaması
+  var temaUst = function (o, t) { if (!o || !o.b) return null; var a = 0, n = 0; t.beceriler.forEach(function (id) { var x = o.b[id]; if (x) { a += x[0]; n++; } }); return n ? Math.round(a / n) : null; };
+
+  function cerceve(ic) {
+    return '<div class="ust"><div class="logo"><img src="../img/simge2_192.png" alt=""> Matematik Yolu · Öğretmen</div><span class="bosluk"></span>' +
+      (oturum() ? '<button class="ikincil" data-e="ayar">Hesap</button><button class="ikincil" data-e="cikis">Çıkış</button>' : '') + '</div>' + ic;
+  }
+
+  function girisCiz(mesaj, kayitAcik) {
+    m.innerHTML = cerceve('<div class="kart dar"><h1>Öğretmen paneli</h1><p class="not">Sınıf açın, öğrencilerinize 6 harfli kodu verin. Veli onayıyla katılan öğrencilerin hangi konularda zorlandığını ve hangi kavram yanılgılarına düştüğünü burada görürsünüz. Ücretsizdir.</p>' +
+      '<form id="fg"><label for="gk">Kullanıcı adı</label><input id="gk" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="30">' +
+      '<label for="gs">Şifre</label><input id="gs" name="password" type="password" autocomplete="current-password" required maxlength="72">' +
+      '<button class="tam" id="gb" type="submit">Giriş yap</button><div class="hata" id="gh">' + esc(mesaj || '') + '</div></form>' +
+      '<details' + (kayitAcik ? ' open' : '') + '><summary>Hesabım yok, öğretmen olarak kaydol</summary>' +
+      '<form id="fk"><label for="ka">Adınız (öğrencileriniz ve veliler bu adı görür)</label><input id="ka" autocomplete="name" required maxlength="60" placeholder="Ör. Ayşe Öğretmen">' +
+      '<label for="kk">Kullanıcı adı</label><input id="kk" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="30" placeholder="ör. ayse.yilmaz">' +
+      '<label for="ks1">Şifre (en az 10 karakter, harf ve rakam)</label><input id="ks1" type="password" autocomplete="new-password" required maxlength="72">' +
+      '<label for="ks2">Şifre (tekrar)</label><input id="ks2" type="password" autocomplete="new-password" required maxlength="72">' +
+      '<p class="not">Şifrenizi unutursanız <a href="mailto:destek@matematikyolu.com">destek@matematikyolu.com</a> adresine yazın. Kaydolarak <a href="../kosullar/">kullanım koşullarını</a> ve <a href="../gizlilik/">gizlilik politikasını</a> kabul edersiniz.</p>' +
+      '<button class="tam" type="submit">Kaydol</button><div class="hata" id="kh"></div></form></details></div>');
+    document.getElementById('fg').addEventListener('submit', function (e) {
+      e.preventDefault(); var b = document.getElementById('gb'), h = document.getElementById('gh'); b.disabled = true; h.textContent = '';
+      rpc('ogretmen_giris', { p_kullanici: document.getElementById('gk').value, p_sifre: document.getElementById('gs').value }).then(function (r) {
+        b.disabled = false;
+        if (r && r.ok) { oturumYaz(r.belirtec); yukle(); return; }
+        h.textContent = HATA[r && r.hata] || 'Giriş yapılamadı.'; document.getElementById('gs').value = '';
+      }).catch(function () { b.disabled = false; h.textContent = 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.'; });
+    });
+    document.getElementById('fk').addEventListener('submit', function (e) {
+      e.preventDefault(); var h = document.getElementById('kh'), s1 = document.getElementById('ks1').value, k = document.getElementById('kk').value;
+      if (s1 !== document.getElementById('ks2').value) { h.textContent = 'İki şifre aynı değil.'; return; }
+      rpc('ogretmen_kayit', { p_kullanici: k, p_ad: document.getElementById('ka').value, p_sifre: s1 }).then(function (r) {
+        if (!r || !r.ok) { h.textContent = HATA[r && r.hata] || 'Kayıt yapılamadı.'; return; }
+        return rpc('ogretmen_giris', { p_kullanici: k, p_sifre: s1 }).then(function (g) { if (g && g.ok) { oturumYaz(g.belirtec); yukle(); } else girisCiz('Kayıt tamam. Giriş yapın.'); });
+      }).catch(function () { h.textContent = 'Sunucuya ulaşılamadı.'; });
+    });
+  }
+
+  function yukle() {
+    if (!oturum()) return girisCiz();
+    m.innerHTML = cerceve('<p class="not">Yükleniyor…</p>');
+    rpc('ogretmen_siniflar', { p_belirtec: oturum() }).then(function (r) {
+      if (!r || !r.ok) { oturumYaz(''); return girisCiz(HATA[r && r.hata] || ''); }
+      D.veri = r; if (!D.sinif || !r.siniflar.some(function (s) { return s.id === D.sinif; })) D.sinif = r.siniflar.length ? r.siniflar[0].id : null;
+      ciz();
+    }).catch(function () { m.innerHTML = cerceve('<div class="kart"><p class="hata">Sunucuya ulaşılamadı.</p><button data-e="yenile">Yeniden dene</button></div>'); });
+  }
+
+  function ciz() {
+    var r = D.veri, s = r.siniflar.filter(function (x) { return x.id === D.sinif; })[0];
+    var sekme = '<div class="sekme">' + r.siniflar.map(function (x) { return '<button class="ikincil' + (x.id === D.sinif ? ' secili' : '') + '" data-e="sinif" data-v="' + esc(x.id) + '">' + esc(x.ad) + ' (' + x.uyeler.length + ')</button>'; }).join('') +
+      '<button data-e="yeni">+ Yeni sınıf</button></div>';
+    var yeni = '<div class="kart" id="yenik" hidden><h2>Yeni sınıf</h2><form id="fy"><label for="ya">Sınıfın adı</label><input id="ya" required maxlength="40" placeholder="Ör. 5-A Matematik"><button class="tam" type="submit">Sınıfı aç</button><div class="hata" id="yh"></div></form></div>';
+    var govde = !s ? '<div class="kart"><h2>Hoş geldiniz, ' + esc(r.ad) + '</h2><p>Başlamak için bir sınıf açın. Size 6 harfli bir sınıf kodu verilecek. Öğrencilerinizin velileri uygulamada <b>Veli</b> sekmesi → <b>Öğretmenin sınıfı</b> kartına bu kodu yazar ve onay verir.</p></div>'
+      : (D.ogr ? ogrenciCiz(s) : sinifCiz(s));
+    m.innerHTML = cerceve(sekme + yeni + govde);
+    var fy = document.getElementById('fy');
+    fy.addEventListener('submit', function (e) {
+      e.preventDefault(); var h = document.getElementById('yh');
+      rpc('sinif_olustur', { p_belirtec: oturum(), p_ad: document.getElementById('ya').value }).then(function (x) {
+        if (x && x.ok) { D.sinif = null; D.ogr = null; rpc('ogretmen_siniflar', { p_belirtec: oturum() }).then(function (r2) { D.veri = r2; D.sinif = r2.siniflar.filter(function (y) { return y.kod === x.kod; })[0].id; ciz(); }); }
+        else h.textContent = HATA[x && x.hata] || 'Sınıf açılamadı.';
+      }).catch(function () { h.textContent = 'Sunucuya ulaşılamadı.'; });
+    });
+  }
+
+  function sinifCiz(s) {
+    var U = s.uyeler, aktif = U.filter(function (u) { var g = u.ozet && gunOnce(u.ozet.son); return g != null && g <= 7; }).length;
+    var dk = U.reduce(function (a, u) { return a + ((u.ozet && u.ozet.dk) || 0); }, 0);
+    // Sınıfta en sık yanılgılar (farklı sorularda tekrarlayanlar)
+    var Y = {}; U.forEach(function (u) { ((u.ozet && u.ozet.y) || []).forEach(function (y) { Y[y[0]] = (Y[y[0]] || 0) + 1; }); });
+    var Ys = Object.keys(Y).sort(function (a, b) { return Y[b] - Y[a]; }).slice(0, 8);
+    // Konu bazında sınıf ortalaması (en az 1 öğrencinin çalıştığı konular), en zayıftan
+    var K = {}; U.forEach(function (u) { var b = (u.ozet && u.ozet.b) || {}; Object.keys(b).forEach(function (id) { (K[id] = K[id] || []).push(b[id][0]); }); });
+    var Ks = Object.keys(K).map(function (id) { var a = K[id]; return { id: id, ort: Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length), n: a.length }; })
+      .sort(function (a, b) { return a.ort - b.ort; }).slice(0, 8);
+    var ust = '<div class="kart"><div class="satir"><div style="flex:1"><h2 style="margin:0">' + esc(s.ad) + '</h2><span class="not">Açılış: ' + tarih(s.olusturma) + '</span></div>' +
+      '<div><div class="not">Sınıf kodu</div><span class="kod">' + esc(s.kod) + '</span></div></div>' +
+      '<p class="not" style="margin:10px 0 0">Velilere: uygulamada <b>Veli</b> sekmesi → <b>🏫 Öğretmenin sınıfı</b> → kodu yazın, onay kutusunu işaretleyin. Öğrenci sizin gördüğünüz adı veli yazar.</p></div>' +
+      '<div class="sayilar"><div class="sayi"><b>' + U.length + '</b><span>öğrenci</span></div><div class="sayi"><b>' + aktif + '</b><span>son 7 günde çalışan</span></div><div class="sayi"><b>' + dk + '</b><span>bu hafta toplam dakika</span></div></div>';
+    if (!U.length) return ust + '<div class="kart"><p class="bos">Henüz katılan öğrenci yok. Kodu velilerle paylaşın.</p></div>' + silKart(s);
+    var bas = '<tr><th>Öğrenci</th><th>Son ders</th><th class="s">Bu hafta</th><th class="s">İlk denemede</th>' + TEMA.map(function (t) { return '<th class="s" title="' + esc(t.ad) + '">' + esc(t.kisa) + '</th>'; }).join('') + '<th></th></tr>';
+    var satir = U.map(function (u) {
+      var o = u.ozet || {}, k = o.k, ilk = k && (k[0] + k[1] + k[2]) >= 5 ? Math.round(100 * k[0] / (k[0] + k[1] + k[2])) : null;
+      return '<tr class="tik" data-e="ogr" data-v="' + esc(u.id) + '"><td><b>' + esc(u.ad) + '</b>' + ((o.y || []).length ? ' <span class="etk">' + o.y.length + ' yanılgı</span>' : '') + '</td><td>' + esc(sonYazi(o)) + '</td>' +
+        '<td class="s">' + (o.dk || 0) + ' dk</td><td class="s">' + yuzde(ilk) + '</td>' +
+        TEMA.map(function (t) { var v = temaUst(o, t); return '<td class="s"><span class="isi ' + isiSinif(v) + '">' + (v == null ? '–' : v) + '</span></td>'; }).join('') +
+        '<td class="s">›</td></tr>';
+    }).join('');
+    var tablo = '<div class="kart"><h2>Öğrenciler</h2><p class="not">Tema sütunları o temada çalışılan konuların ortalama ustalığı (0–100). «–»: henüz çalışılmadı. Ayrıntı için öğrenciye dokunun.</p><div class="tablo"><table>' + bas + satir + '</table></div></div>';
+    var zayif = '<div class="kart"><h2>Sınıfın en çok zorlandığı konular</h2>' + (Ks.length ? '<table><tr><th>Konu</th><th class="s">Ortalama</th><th class="s">Çalışan</th></tr>' +
+      Ks.map(function (x) { return '<tr><td>' + esc(becAd(x.id)) + '</td><td class="s"><span class="isi ' + isiSinif(x.ort) + '">' + x.ort + '</span></td><td class="s">' + x.n + '</td></tr>'; }).join('') + '</table>' : '<p class="bos">Henüz veri yok.</p>') + '</div>';
+    var yan = '<div class="kart"><h2>Sınıfta sık görülen kavram yanılgıları</h2><p class="not">Farklı sorularda en az iki kez tekrarlayan yanılgılar; kaç öğrencide görüldüğü.</p>' + (Ys.length ? '<table>' +
+      Ys.map(function (id) { return '<tr><td>' + esc(misAd(id)) + '</td><td class="s"><span class="cubuk" style="width:' + Math.max(8, Math.round(120 * Y[id] / U.length)) + 'px"></span> ' + Y[id] + ' öğrenci</td></tr>'; }).join('') + '</table>' : '<p class="bos">Henüz tekrarlayan yanılgı yok.</p>') + '</div>';
+    return ust + tablo + zayif + yan + silKart(s);
+  }
+
+  function silKart(s) {
+    return '<details class="kart"><summary>Sınıfı sil</summary><p class="not">Sınıf ve bütün öğrenci kayıtları kalıcı olarak silinir. Öğrencilerin uygulamadaki ilerlemesi silinmez.</p><button class="tehlike" data-e="sinif-sil" data-v="' + esc(s.id) + '">«' + esc(s.ad) + '» sınıfını sil</button></details>';
+  }
+
+  function ogrenciCiz(s) {
+    var u = s.uyeler.filter(function (x) { return x.id === D.ogr; })[0]; if (!u) { D.ogr = null; return sinifCiz(s); }
+    var o = u.ozet || {}, k = o.k, kn = k ? k[0] + k[1] + k[2] : 0;
+    var ust = '<div class="kart"><div class="satir"><button class="ikincil" data-e="geri">← ' + esc(s.ad) + '</button></div><h2 style="margin:12px 0 4px">' + esc(u.ad) + '</h2>' +
+      '<span class="not">Katılma: ' + tarih(u.katilma) + ' · Son güncelleme: ' + (u.guncel ? tarih(u.guncel) : 'henüz yok') + '</span></div>';
+    if (!u.ozet) return ust + '<div class="kart"><p class="bos">Bu öğrenci henüz uygulamada ders yapmadı ya da özet gelmedi.</p></div>' + cikarKart(u);
+    var say = '<div class="sayilar"><div class="sayi"><b>' + (o.dk || 0) + '</b><span>bu hafta dakika</span></div><div class="sayi"><b>' + (o.gun || 0) + '/7</b><span>çalıştığı gün</span></div>' +
+      '<div class="sayi"><b>' + (o.ders || 0) + '</b><span>bu hafta ders</span></div><div class="sayi"><b>' + (kn >= 5 ? '%' + Math.round(100 * k[0] / kn) : '–') + '</b><span>ilk denemede doğru' + (kn ? ' (' + kn + ' cevap)' : '') + '</span></div></div>';
+    var konular = '<div class="kart"><h2>Konulara göre ustalık</h2>' + TEMA.map(function (t) {
+      var r = t.beceriler.filter(function (id) { return o.b && o.b[id]; }); if (!r.length) return '';
+      return '<h3>' + esc(t.ad) + '</h3><table>' + r.map(function (id) { var x = o.b[id]; return '<tr><td>' + esc(becAd(id)) + '</td><td class="s"><span class="isi ' + isiSinif(x[0]) + '">' + x[0] + '</span></td><td class="s not">' + x[1] + ' cevap</td></tr>'; }).join('') + '</table>';
+    }).join('') + (o.b && Object.keys(o.b).length ? '' : '<p class="bos">Henüz çalışılan konu yok.</p>') + '</div>';
+    var yan = '<div class="kart"><h2>Kavram yanılgıları</h2>' +
+      ((o.y || []).length ? '<h3>Tekrarlayan (farklı sorularda)</h3>' + o.y.map(function (y) { return '<span class="etk">' + esc(misAd(y[0])) + ' · ' + y[1] + ' kez</span>'; }).join('') : '') +
+      ((o.o || []).length ? '<h3>Olası (bir kez görüldü, izleniyor)</h3>' + o.o.map(function (id) { return '<span class="etk">' + esc(misAd(id)) + '</span>'; }).join('') : '') +
+      ((o.d || []).length ? '<h3>Düzelttikleri</h3>' + o.d.map(function (id) { return '<span class="etk">✓ ' + esc(misAd(id)) + '</span>'; }).join('') : '') +
+      (!(o.y || []).length && !(o.o || []).length && !(o.d || []).length ? '<p class="bos">Henüz gözlenen yanılgı yok.</p>' : '') + '</div>';
+    var temel = (o.t || []).length ? '<div class="kart"><h2>Ön bilgi eksikleri</h2><p class="not">Bir konuda zorlanınca temeli yoklandı ve eksik çıktı.</p>' + o.t.map(function (x) { return '<div>«' + esc(becAd(x[0])) + '» için temel: <b>' + esc(becAd(x[1])) + '</b></div>'; }).join('') + '</div>' : '';
+    var AS = { anla: 'Anla', plan: 'Planla', tahmin: 'Tahmin et', coz: 'Çöz', kontrol: 'Kontrol et', derin: 'Derinleştir' };
+    var p = o.p || {}, pk = Object.keys(p);
+    var prob = pk.length ? '<div class="kart"><h2>Problem çözme aşamaları</h2><table>' + pk.map(function (a) { return '<tr><td>' + esc(AS[a] || a) + '</td><td class="s"><span class="isi ' + isiSinif(p[a][0]) + '">' + p[a][0] + '</span></td><td class="s not">' + p[a][1] + ' adım</td></tr>'; }).join('') + '</table></div>' : '';
+    return ust + say + konular + yan + temel + prob + cikarKart(u);
+  }
+
+  function cikarKart(u) {
+    return '<details class="kart"><summary>Öğrenciyi sınıftan çıkar</summary><p class="not">Öğrencinin bu sınıftaki kaydı silinir. Uygulamadaki ilerlemesi silinmez.</p><button class="tehlike" data-e="ogr-cikar" data-v="' + esc(u.id) + '">' + esc(u.ad) + ' adlı öğrenciyi çıkar</button></details>';
+  }
+
+  function ayarCiz() {
+    m.innerHTML = cerceve('<div class="kart dar"><h2>Hesap</h2><button class="ikincil" data-e="yenile">← Sınıflara dön</button>' +
+      '<h3>Şifreyi değiştir</h3><form id="fs"><label for="se">Şu anki şifre</label><input id="se" type="password" autocomplete="current-password" required maxlength="72">' +
+      '<label for="sy">Yeni şifre (en az 10 karakter, harf ve rakam)</label><input id="sy" type="password" autocomplete="new-password" required maxlength="72">' +
+      '<button class="tam" type="submit">Değiştir</button><div class="hata" id="sh"></div></form>' +
+      '<details style="margin-top:14px"><summary>Hesabımı sil</summary><p class="not">Hesabınız, bütün sınıflarınız ve öğrenci kayıtları kalıcı olarak silinir.</p>' +
+      '<form id="fh"><label for="hs">Şifreniz</label><input id="hs" type="password" autocomplete="current-password" required maxlength="72"><button class="tehlike tam" type="submit">Hesabımı kalıcı olarak sil</button><div class="hata" id="hh"></div></form></details></div>');
+    document.getElementById('fs').addEventListener('submit', function (e) {
+      e.preventDefault(); var h = document.getElementById('sh');
+      rpc('ogretmen_sifre_degistir', { p_belirtec: oturum(), p_eski: document.getElementById('se').value, p_yeni: document.getElementById('sy').value }).then(function (r) {
+        if (r && r.ok) { oturumYaz(''); girisCiz('Şifre değişti. Yeni şifrenizle giriş yapın.'); } else h.textContent = r && r.hata === 'yanlis' ? 'Şu anki şifre yanlış.' : HATA[r && r.hata] || 'Değiştirilemedi.';
+      }).catch(function () { h.textContent = 'Sunucuya ulaşılamadı.'; });
+    });
+    document.getElementById('fh').addEventListener('submit', function (e) {
+      e.preventDefault(); var h = document.getElementById('hh');
+      rpc('ogretmen_hesap_sil', { p_belirtec: oturum(), p_sifre: document.getElementById('hs').value }).then(function (r) {
+        if (r && r.ok) { oturumYaz(''); girisCiz('Hesabınız silindi.'); } else h.textContent = r && r.hata === 'yanlis' ? 'Şifre yanlış.' : HATA[r && r.hata] || 'Silinemedi.';
+      }).catch(function () { h.textContent = 'Sunucuya ulaşılamadı.'; });
+    });
+  }
+
+  m.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-e]'); if (!t) return;
+    var e2 = t.getAttribute('data-e'), v = t.getAttribute('data-v');
+    if (e2 === 'cikis') { rpc('ogretmen_cikis', { p_belirtec: oturum() }).catch(function () { }); oturumYaz(''); D.veri = null; girisCiz(); }
+    else if (e2 === 'yenile') yukle();
+    else if (e2 === 'ayar') ayarCiz();
+    else if (e2 === 'sinif') { D.sinif = v; D.ogr = null; ciz(); }
+    else if (e2 === 'yeni') { var k = document.getElementById('yenik'); k.hidden = false; document.getElementById('ya').focus(); }
+    else if (e2 === 'ogr') { D.ogr = v; ciz(); window.scrollTo(0, 0); }
+    else if (e2 === 'geri') { D.ogr = null; ciz(); }
+    else if (e2 === 'sinif-sil') { if (!confirm('Sınıf ve bütün öğrenci kayıtları silinsin mi? Bu geri alınamaz.')) return; rpc('sinif_sil', { p_belirtec: oturum(), p_sinif: v }).then(yukle).catch(function () { alert('Sunucuya ulaşılamadı.'); }); }
+    else if (e2 === 'ogr-cikar') { if (!confirm('Öğrenci bu sınıftan çıkarılsın mı?')) return; rpc('sinif_uye_cikar', { p_belirtec: oturum(), p_uye: v }).then(function () { D.ogr = null; yukle(); }).catch(function () { alert('Sunucuya ulaşılamadı.'); }); }
+  });
+
+  yukle();
+})();
+</script>
+</body>
+</html>

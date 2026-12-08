@@ -110,6 +110,15 @@ nav.icindekiler a{display:inline-block;margin:2px 10px 2px 0}
 <li><b>Süre:</b> 60 gün güncellenmeyen kayıtlar kendiliğinden silinir.</li>
 </ul>
 
+<h3>3.6 Öğretmenin sınıfı (öğretmen sınıf paneli)</h3>
+<ul>
+<li><b>Amaç:</b> Çocuğun matematik öğretmeninin, sınıfındaki öğrencilerin hangi konularda zorlandığını görüp derste destek olabilmesi.</li>
+<li><b>Nasıl açılır:</b> Yalnızca veli, şifreli Veli alanında öğretmenin verdiği sınıf kodunu yazıp onay kutusunu işaretlerse. Onay zamanı ve onay metninin sürümü kaydedilir.</li>
+<li><b>Ne saklanır ve kime görünür:</b> Velinin yazdığı ad (öğretmenin öğrenciyi tanıması için) ve kısa bir öğrenme özeti: konulara göre ustalık ve cevap sayısı, bu haftaki çalışma süresi, gün ve ders sayısı, puan (XP), seri, ilk denemede doğru / ipucuyla / çözüm görerek cevap sayıları, tekrarlayan ve düzeltilen kavram yanılgıları, ön bilgi eksikleri, problem çözme aşamalarındaki doğruluk. Bu bilgileri yalnız o sınıfın öğretmeni görür. Soruların metni, verilen cevaplar, veli adı, telefon, e-posta ve aile kodu gönderilmez. Ayrıca telefonda üretilen rastgele bir numara ve gizli bir anahtarın karıştırılmış hâli saklanır.</li>
+<li><b>Öğretmen hesabı:</b> Öğretmen kullanıcı adı, görünen adı ve şifresiyle (şifre geri çevrilemez biçimde karıştırılarak) kaydolur.</li>
+<li><b>Süre ve silme:</b> Veli Veli alanındaki "Ayrıl" düğmesiyle istediği an ayrılır; kayıt hemen silinir. Öğretmen öğrenciyi çıkarabilir ya da sınıfı silebilir; o zaman da kayıt silinir. "Tüm verileri sıfırla" da siler. 13 ay güncellenmeyen kayıtlar kendiliğinden silinir. Öğretmen hesabını sildiğinde bütün sınıfları ve öğrenci kayıtları silinir.</li>
+</ul>
+
 <h2 id="teknik">4. Teknik kayıtlar</h2>
 <ul>
 <li><b>Pi'nin soru okuması:</b> Çocuk bir soruyu sesli dinlemek istediğinde, uygulamanın kendi ürettiği soru metni sunucumuza gönderilir; sunucumuz bu metni seslendirme hizmetine iletir. Seslendirme hizmetine yalnızca soru metni gider; çocuğa ait hiçbir bilgi, IP adresi dahil, gönderilmez. Aşırı kullanımı önlemek için sunucumuzda bağlantının IP adresinin karıştırılmış (geri çevrilemeyen) hâliyle günlük bir sayaç tutulur ve en fazla 30 gün sonra silinir. Bu kayıt, hizmetin güvenliği ve kötüye kullanımın önlenmesi amacıyla meşru menfaate dayanır.</li>
@@ -123,7 +132,7 @@ nav.icindekiler a{display:inline-block;margin:2px 10px 2px 0}
 <p>Veriler satılmaz ve reklam ya da pazarlama amacıyla kimseyle paylaşılmaz. Yalnızca hizmeti çalıştırmak için şu hizmet sağlayıcılar kullanılır:</p>
 <div class="tablo"><table>
 <tr><th>Sağlayıcı</th><th>Ne için</th><th>Konum</th></tr>
-<tr><td>Supabase</td><td>Bulut yedeği, bildirim kaydı, araştırma kayıtları, isimsiz soru istatistiği, haftalık rapor e-postası kaydı, soru okuma</td><td>Frankfurt, Almanya (AB)</td></tr>
+<tr><td>Supabase</td><td>Bulut yedeği, bildirim kaydı, araştırma kayıtları, isimsiz soru istatistiği, haftalık rapor e-postası kaydı, haftalık lig, öğretmen sınıf paneli, soru okuma</td><td>Frankfurt, Almanya (AB)</td></tr>
 <tr><td>ElevenLabs</td><td>Soru metnini Pi'nin sesine çevirme. Kişisel veri gitmez; yalnızca uygulamanın ürettiği soru metni gider.</td><td>ABD</td></tr>
 <tr><td>E-posta gönderim hizmeti</td><td>Yalnızca haftalık rapor e-postasını açan velilere doğrulama ve rapor e-postalarının iletilmesi (e-posta adresi ve rapor metni)</td><td>Brevo (Sendinblue SAS, Fransa; sunucular Avrupa Birliği'nde)</td></tr>
 <tr><td>GitHub (Microsoft)</td><td>Uygulama sayfasının barındırılması</td><td>ABD</td></tr>

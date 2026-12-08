@@ -5062,6 +5062,25 @@ button.card:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 
   };
 
   /* ---------------- Veli raporu metni ---------------- */
+  /* Öğretmen paneline giden özet (08.12.2026, §3.17). Yalnız sayılar ve kimlikler: soru metni, cevaplar, veli bilgisi yok.
+     b: çalışılan konu → [ustalık %, cevap sayısı]; y: farklı sorularda tekrarlayan yanılgılar [id, kez]; o: bir kez görülenler;
+     d: düzeltilenler; t: ön bilgi eksikleri [konu, temel]; p: problem çözme aşamaları {aşama: [%, n]}. Sunucu en çok 6 KB kabul eder. */
+  E.sinifOzet = (st, now = Date.now()) => {
+    const fp = E.fingerprint(st), wk = now - 7 * DAY, ses = st.sessions.filter(s => s.at >= wk);
+    const b = {}; SKILLS.forEach(s => { const k = st.skills[s.id]; if (k && k.n > 0) b[s.id] = [Math.round(E.eff(k) * 100), k.n]; });
+    const K = st.kanit || { ilk: 0, ipucu: 0, cozum: 0 }, kn = K.ilk + K.ipucu + K.cozum;
+    const p = {}; fp.problem.asamalar.forEach(a => { if (a.n) p[a.k] = [Math.round(a.acc * 100), a.n]; });
+    const son = st.sessions.reduce((m, s) => Math.max(m, s.at || 0), 0);
+    return {
+      v: 1, xp: ses.reduce((a, s) => a + s.xp, 0), dk: Math.round(ses.reduce((a, s) => a + s.ms, 0) / 60000), gun: new Set(ses.map(s => today(s.at))).size,
+      ders: ses.length, seri: st.streak || 0, son: son ? today(son) : null, toplamXp: st.xp || 0,
+      k: kn ? [K.ilk, K.ipucu, K.cozum] : null, b,
+      y: fp.misList.filter(m => m.active && m.kesin).slice(0, 6).map(m => [m.id, m.n - m.fixed]),
+      o: fp.misList.filter(m => m.active && !m.kesin).slice(0, 4).map(m => m.id),
+      d: fp.misList.filter(m => !m.active && m.n > 0).slice(0, 4).map(m => m.id),
+      t: E.temelEksikler(st, now).slice(0, 3).map(x => [x.sk, x.pre]), p
+    };
+  };
   E.parentReport = (st) => {
     const p = st.profile || {}, fp = E.fingerprint(st), wk = Date.now() - 7 * DAY;
     const ses = st.sessions.filter(s => s.at >= wk), msTop = ses.reduce((a, s) => a + s.ms, 0), mins = msTop > 0 && msTop < 60000 ? '<1' : Math.round(msTop / 60000), xp = ses.reduce((a, s) => a + s.xp, 0);
@@ -6353,7 +6372,7 @@ button.card:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 
   const aileKodTemiz = (k) => String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
   const aileKodGecerli = (k) => /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{16}$/.test(k);
   // Buluta giden kopya: veliye ait iletişim ve güvenlik bilgileri çıkarılır
-  const aileTemiz = (st) => { const c = JSON.parse(JSON.stringify(st)); delete c.veli; delete c.bildirim; delete c.aile; delete c.pilot; delete c.eposta; delete c.testLig;
+  const aileTemiz = (st) => { const c = JSON.parse(JSON.stringify(st)); delete c.veli; delete c.bildirim; delete c.aile; delete c.pilot; delete c.eposta; delete c.testLig; delete c.sinif;
     if (c.profile) { delete c.profile.parentName; delete c.profile.parentPhone; delete c.profile.parentEmail; delete c.profile.kvkk; } return c; };
   /* Buluttan gelen durum güvenilmez veridir (güvenlik denetimi 16.11.2026): şekli E.fresh() kalıbına uydurulur.
      Kalıpta sayı olan alan sayıya çevrilir (sayı değilse varsayılan), nesne beklenen yere nesne olmayan gelmez,
@@ -6383,7 +6402,7 @@ button.card:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 
     uzak = durumTemizle(uzak);
     A.st = Object.assign(E.fresh(), uzak);
     A.st.profile = Object.assign({}, uzak.profile || {}, { parentName: p.parentName, parentPhone: p.parentPhone, parentEmail: p.parentEmail, kvkk: p.kvkk });
-    if (yerel.veli) A.st.veli = yerel.veli; if (yerel.bildirim) A.st.bildirim = yerel.bildirim; if (yerel.pilot) A.st.pilot = yerel.pilot; else delete A.st.pilot; if (yerel.eposta) A.st.eposta = yerel.eposta; else delete A.st.eposta; if (yerel.testLig) A.st.testLig = yerel.testLig; else delete A.st.testLig;
+    if (yerel.veli) A.st.veli = yerel.veli; if (yerel.bildirim) A.st.bildirim = yerel.bildirim; if (yerel.pilot) A.st.pilot = yerel.pilot; else delete A.st.pilot; if (yerel.eposta) A.st.eposta = yerel.eposta; else delete A.st.eposta; if (yerel.testLig) A.st.testLig = yerel.testLig; else delete A.st.testLig; if (yerel.sinif) A.st.sinif = yerel.sinif; else delete A.st.sinif;
     A.st.aile = { kod, onay: (yerel.aile && yerel.aile.onay) || Date.now(), surum, son: Date.now(), kirli: false };
     E.save(A.st);
   }
@@ -6856,6 +6875,54 @@ button.card:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 
     if (t && t.cihaz) { try { await rpc('test_lig_sil', { p_cihaz: t.cihaz, p_gizli: t.gizli }); } catch (e) { } }
     toast('Ligden çıkıldı; rumuz listeden silindi.');
   }
+  /* ---------------- Öğretmenin sınıfı (08.12.2026, §3.17) ----------------
+     Öğretmen matematikyolu.com/sinif/ adresinde sınıf açar, 6 harfli kod verir. Veli, şifreli Veli alanında kodu ve
+     çocuğun öğretmenin tanıyacağı adını yazıp onay verir. Öğretmen çocuğun adını ve öğrenme özetini (E.sinifOzet:
+     konu ustalıkları, haftalık süre, yanılgı kimlikleri) görür; soru metni, cevaplar, veli bilgisi gitmez.
+     st.sinif = {cihaz, gizli, uyelik:[{sinif, sinif_ad, ogretmen}], gonderildi}; kardeş başına ayrı, bulut yedeğine girmez. */
+  const SINIF_RIZA = 'sinif-v1';
+  const sinifKimlik = () => { if (!A.st.sinif || !A.st.sinif.cihaz) A.st.sinif = { cihaz: epostaRastgele(18), gizli: epostaRastgele(24), uyelik: [] }; return A.st.sinif; };
+  const sinifVar = () => !!(A.st.sinif && A.st.sinif.uyelik && A.st.sinif.uyelik.length);
+  let sinifYolda = false;
+  function sinifOzetGonder(zorla) {
+    const s = A.st.sinif; if (!aileAyarli() || !sinifVar() || sinifYolda || !A.st.profile) return;
+    if (!zorla && s.gonderildi && Date.now() - s.gonderildi < 20 * 60e3) return;
+    sinifYolda = true;
+    rpc('sinif_ozet_gonder', { p_cihaz: s.cihaz, p_gizli: s.gizli, p_ozet: E.sinifOzet(A.st) }).then(r => {
+      if (r && r.ok) { s.gonderildi = Date.now(); if (r.n === 0) sinifUyelikBak(); E.save(A.st); }
+    }).catch(() => { }).finally(() => { sinifYolda = false; });
+  }
+  // Öğretmen sınıfı sildiyse ya da öğrenciyi çıkardıysa listeden düşer
+  function sinifUyelikBak() {
+    const s = A.st.sinif; if (!aileAyarli() || !s || !s.cihaz) return;
+    rpc('sinif_uyeliklerim', { p_cihaz: s.cihaz, p_gizli: s.gizli }).then(r => {
+      if (!r || !r.ok || !Array.isArray(r.uyelikler)) return;
+      const once = JSON.stringify(s.uyelik || []);
+      s.uyelik = r.uyelikler.slice(0, 5).map(u => ({ sinif: String(u.sinif || ''), sinif_ad: String(u.sinif_ad || '').slice(0, 40), ogretmen: String(u.ogretmen || '').slice(0, 60) }));
+      if (JSON.stringify(s.uyelik) !== once) { E.save(A.st); if (A.tab === 'veli' && A.veliAcik && A.view === 'home') render(); }
+    }).catch(() => { });
+  }
+  // Sunucuda sınıf fonksiyonları kurulu mu? (kurulu değilse kart görünmez; yan etkisiz yoklama)
+  let sinifKurulu = null;
+  function sinifSunucuBak() {
+    if (sinifKurulu !== null || !aileAyarli()) return; sinifKurulu = 'bakiliyor';
+    rpc('sinif_uyeliklerim', { p_cihaz: 'yoklama', p_gizli: 'yoklama' }).then(() => { sinifKurulu = true; }, () => { sinifKurulu = false; })
+      .then(() => { if (sinifKurulu && A.tab === 'veli' && A.veliAcik && A.view === 'home') render(); });
+  }
+  function sinifKart() {
+    if (!aileAyarli()) return '';
+    if (sinifKurulu !== true && !sinifVar()) { sinifSunucuBak(); return ''; }
+    const s = A.st.sinif || {}, u = s.uyelik || [], p = A.st.profile || {};
+    const liste = u.map(x => `<div class="row" style="gap:8px;align-items:center;margin:6px 0"><span class="grow sm">🏫 <b>${esc(x.sinif_ad)}</b> · ${esc(x.ogretmen)}</span><button class="btn ghost small" data-act="sinif-ayril" data-v="${esc(x.sinif)}">Ayrıl</button></div>`).join('');
+    const form = `<div class="field"><label for="f-sinif-kod">Öğretmenin verdiği sınıf kodu</label><input id="f-sinif-kod" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8" placeholder="ÖR. K7M2QX" value="${esc(A.sinifTaslak ? A.sinifTaslak.kod : '')}"></div>
+      <div class="field"><label for="f-sinif-ad">Öğretmenin göreceği ad</label><input id="f-sinif-ad" autocomplete="off" maxlength="30" value="${esc(A.sinifTaslak ? A.sinifTaslak.ad : (p.name || ''))}"></div>
+      <details class="aile-detay"><summary class="sm"><b>Öğretmen neyi görür?</b></summary><p class="sm muted" style="margin:6px 0 0">Yazdığınız ad, konulara göre ustalık, bu haftaki çalışma süresi ve XP, ilk denemede doğruluk, sık düştüğü kavram yanılgıları ve ön bilgi eksikleri. Soruların metni, verdiği cevaplar, veli bilgileriniz ve aile kodunuz gitmez. Sınıftan ayrıldığınızda ya da öğretmen sınıfı sildiğinde kayıt silinir; 13 ay kullanılmayan kayıt kendiliğinden silinir. Ayrıntılar <a href="gizlilik/" target="_blank" rel="noopener">gizlilik politikasında</a>.</p></details>
+      <label class="aile-onay"><input type="checkbox" id="f-sinif-onay"> <span class="sm">Velisi olarak, çocuğumun adının ve öğrenme özetinin bu sınıfın öğretmeniyle paylaşılmasına onay veriyorum.</span></label>
+      <button class="btn grow" style="margin-top:8px" data-act="sinif-katil">Sınıfa katıl</button>`;
+    return `<div class="card" style="margin-top:12px"><b>🏫 Öğretmenin sınıfı</b>
+      <p class="muted sm" style="margin:6px 0 8px">${u.length ? 'Öğretmen, çocuğunuzun konu ilerlemesini ve zorlandığı yerleri sınıf panelinde görüyor.' : 'Öğretmeniniz Matematik Yolu sınıf paneli kullanıyorsa size bir sınıf kodu verir. Kodu girince öğretmen çocuğunuzun nerede zorlandığını görür ve derste ona göre destek olur.'}</p>
+      ${liste}${u.length && !A.sinifEkle ? '<button class="btn ghost small" data-act="sinif-ekle">+ Başka sınıf kodu gir</button>' : form}</div>`;
+  }
   function testLigKart() {
     if (!tlPlay() || !aileAyarli()) return '';
     const acik = !(A.st.settings && A.st.settings.testLig === false);
@@ -6938,6 +7005,7 @@ button.card:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 
       ${izinKart()}
       ${aileKart()}
       ${pilotKart()}
+      ${sinifKart()}
       ${testLigKart()}
       ${CL && CL.oturum ? cloudCard() : ''}
       ${bildirimKart()}
@@ -7675,7 +7743,7 @@ button.card:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 
     clearInterval(A.timer); stopVoice();
     if (A.ses.mode === 'placement') E.applyPlacement(A.st, A.ses);
     if (A.ses.mode === 'speed') A.st.speedBest = Math.max(A.st.speedBest, A.ses.correct);
-    A.result = E.finish(A.st, A.ses); bildirimDers(); pilotDers('ders_bitti'); setTimeout(() => epostaRaporYukle(), 2500); setTimeout(() => tlGonder(true), 1800); if (A.ses.mode === 'olcme' && A.st.olcme && A.st.olcme[A.ses.form]) { const o = A.st.olcme[A.ses.form]; pilot('test', { form: A.ses.form, n: o.n, dogru: o.dogru, sure: o.sure, beceri: Object.fromEntries(o.beceri) }); } if (!['placement', 'hazir', 'olcme'].includes(A.ses.mode)) { const h = hazine(); if (h.anahtar < HAZINE_ANAHTAR && !h.acildi) { h.anahtar++; setTimeout(() => toast(h.anahtar >= HAZINE_ANAHTAR ? '🗝️ Bütün anahtarlar tamam! Hazine sandığı haritada.' : `🗝️ Hazine anahtarı ${h.anahtar}/${HAZINE_ANAHTAR}`), 1200); } } A.dersSandik = A.result.sandik ? { n: A.result.sandik, dokun: 0, acik: false, od: sandikOdulleri(A.result.sandik, A.result.gemsWon, ['speed', 'placement', 'hazir'].includes(A.ses.mode) ? null : dersTemasi(A.ses), CIK_SANS[A.result.sandik]) } : null; A.endSteps = endAdimlari(A.result, A.ses); A.endStep = 0; save(); if (CL) CL.dersBitti(A.ses).then(() => { if (A.tab === 'lig' && A.view !== 'lesson') render(); }); A.view = 'end'; A.fb = null; render(); sfx.win(); confetti(); setTimeout(sayacBaslat, 60); if (!['placement', 'speed', 'hazir'].includes(A.ses.mode)) for (let i = 1; i <= yildizSayisi(A.result.acc); i++) setTimeout(() => tone(660 + 160 * i, .22, 'triangle'), 900 + i * 350 + 150); if (!['speed', 'placement'].includes(A.ses.mode)) sahneOyna('bitti'); setTimeout(() => piSay(A.ses && A.ses.mode === 'speed' ? 'rekor' : A.result.trophy && A.result.trophy.pass ? 'bolge_kupa' : A.result.quests && A.result.quests.got.length ? 'gorev' : 'bitti'), 500);
+    A.result = E.finish(A.st, A.ses); bildirimDers(); pilotDers('ders_bitti'); setTimeout(() => epostaRaporYukle(), 2500); setTimeout(() => tlGonder(true), 1800); setTimeout(() => sinifOzetGonder(true), 3200); if (A.ses.mode === 'olcme' && A.st.olcme && A.st.olcme[A.ses.form]) { const o = A.st.olcme[A.ses.form]; pilot('test', { form: A.ses.form, n: o.n, dogru: o.dogru, sure: o.sure, beceri: Object.fromEntries(o.beceri) }); } if (!['placement', 'hazir', 'olcme'].includes(A.ses.mode)) { const h = hazine(); if (h.anahtar < HAZINE_ANAHTAR && !h.acildi) { h.anahtar++; setTimeout(() => toast(h.anahtar >= HAZINE_ANAHTAR ? '🗝️ Bütün anahtarlar tamam! Hazine sandığı haritada.' : `🗝️ Hazine anahtarı ${h.anahtar}/${HAZINE_ANAHTAR}`), 1200); } } A.dersSandik = A.result.sandik ? { n: A.result.sandik, dokun: 0, acik: false, od: sandikOdulleri(A.result.sandik, A.result.gemsWon, ['speed', 'placement', 'hazir'].includes(A.ses.mode) ? null : dersTemasi(A.ses), CIK_SANS[A.result.sandik]) } : null; A.endSteps = endAdimlari(A.result, A.ses); A.endStep = 0; save(); if (CL) CL.dersBitti(A.ses).then(() => { if (A.tab === 'lig' && A.view !== 'lesson') render(); }); A.view = 'end'; A.fb = null; render(); sfx.win(); confetti(); setTimeout(sayacBaslat, 60); if (!['placement', 'speed', 'hazir'].includes(A.ses.mode)) for (let i = 1; i <= yildizSayisi(A.result.acc); i++) setTimeout(() => tone(660 + 160 * i, .22, 'triangle'), 900 + i * 350 + 150); if (!['speed', 'placement'].includes(A.ses.mode)) sahneOyna('bitti'); setTimeout(() => piSay(A.ses && A.ses.mode === 'speed' ? 'rekor' : A.result.trophy && A.result.trophy.pass ? 'bolge_kupa' : A.result.quests && A.result.quests.got.length ? 'gorev' : 'bitti'), 500);
     if (A.result.newBadges.length) setTimeout(sfx.badge, 700);
   }
 
@@ -7806,9 +7874,36 @@ button.card:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 
         break; }
       case 'eposta-yenile': epostaBak(); toast('Bakılıyor…'); setTimeout(() => { const e = A.st.eposta; if (e && e.durum === 'onayli') { toast('✓ Onaylandı! Raporlar her pazar gelecek.'); epostaRaporYukle(true); } else if (e && e.durum === 'bekliyor') toast('Henüz onaylanmamış. E-postadaki bağlantıya dokunun.'); }, 1800); break;
       case 'eposta-degis': A.epostaDegis = true; render(); break;
+      case 'sinif-ekle': A.sinifEkle = true; render(); break;
+      case 'sinif-katil': {
+        const kod = (document.getElementById('f-sinif-kod') || {}).value || '', ad = ((document.getElementById('f-sinif-ad') || {}).value || '').trim(), onay = document.getElementById('f-sinif-onay') && document.getElementById('f-sinif-onay').checked;
+        A.sinifTaslak = { kod, ad };
+        const k = kod.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (k.length !== 6) { toast('Sınıf kodu 6 harf ve rakamdan oluşur.'); break; }
+        if (!ad) { toast('Öğretmenin göreceği adı yazın.'); break; }
+        if (!onay) { toast('Katılmak için onay kutusunu işaretleyin.'); break; }
+        const s = sinifKimlik();
+        rpc('sinif_katil', { p_kod: k, p_cihaz: s.cihaz, p_gizli: s.gizli, p_ad: ad, p_riza: SINIF_RIZA }).then(r => {
+          if (r && r.ok) {
+            s.uyelik = (s.uyelik || []).filter(x => x.sinif !== r.sinif).concat([{ sinif: String(r.sinif), sinif_ad: String(r.sinif_ad || '').slice(0, 40), ogretmen: String(r.ogretmen || '').slice(0, 60) }]);
+            A.sinifTaslak = null; A.sinifEkle = false; E.save(A.st); render(); toast('✓ Sınıfa katıldınız: ' + String(r.sinif_ad || '')); sinifOzetGonder(true); return;
+          }
+          const H = { kod: 'Bu kodla bir sınıf bulunamadı. Öğretmeninize kodu yeniden sorun.', dolu: 'Bu sınıf dolu (en çok 60 öğrenci).', cok: 'Bir çocuk en çok 5 sınıfa katılabilir.', sinir: 'Bugün çok fazla deneme yapıldı. Yarın yeniden deneyin.', ad: 'Adı yazın.' };
+          toast(H[r && r.hata] || 'Şu an katılınamadı. Biraz sonra tekrar deneyin.');
+        }).catch(() => toast('İnternete bağlanılamadı. Biraz sonra tekrar deneyin.'));
+        break;
+      }
+      case 'sinif-ayril': {
+        const s = A.st.sinif; if (!s) break;
+        rpc('sinif_ayril', { p_cihaz: s.cihaz, p_gizli: s.gizli, p_sinif: v }).then(r => {
+          if (r && r.ok) { s.uyelik = (s.uyelik || []).filter(x => x.sinif !== v); E.save(A.st); render(); toast('Sınıftan ayrıldınız; öğretmenin panelinden silindi.'); }
+          else toast('Şu an yapılamadı. Biraz sonra tekrar deneyin.');
+        }).catch(() => toast('İnternete bağlanılamadı. Biraz sonra tekrar deneyin.'));
+        break;
+      }
       case 'eposta-vazgec': A.epostaDegis = false; render(); break;
       case 'eposta-sil': { const e = A.st.eposta; if (e && e.cihaz) epostaCagir({ is: 'sil', cihaz: e.cihaz, gizli: e.gizli }).catch(() => { }); delete A.st.eposta; A.epostaDegis = false; E.save(A.st); render(); toast('Raporlar durduruldu, adresiniz silindi.'); break; }
-      case 'reset-yes': if (pilotAcik()) pilotAyril(true); if (A.st.testLig && A.st.testLig.cihaz && aileAyarli()) rpc('test_lig_sil', { p_cihaz: A.st.testLig.cihaz, p_gizli: A.st.testLig.gizli }).catch(() => { }); if (A.st.eposta && A.st.eposta.durum && aileAyarli()) epostaCagir({ is: 'sil', cihaz: A.st.eposta.cihaz, gizli: A.st.eposta.gizli }).catch(() => { }); A.modal = null; pilotKuyrukYaz([]); A.st = E.reset(); A.onb = { step: 0, data: {} }; A.tab = 'yol'; A.view = 'home'; A.veliAcik = false; A.secici = !!A.st.profile && E.profiller().liste.length > 1; render(); break;
+      case 'reset-yes': if (pilotAcik()) pilotAyril(true); if (A.st.testLig && A.st.testLig.cihaz && aileAyarli()) rpc('test_lig_sil', { p_cihaz: A.st.testLig.cihaz, p_gizli: A.st.testLig.gizli }).catch(() => { }); if (A.st.eposta && A.st.eposta.durum && aileAyarli()) epostaCagir({ is: 'sil', cihaz: A.st.eposta.cihaz, gizli: A.st.eposta.gizli }).catch(() => { }); if (A.st.sinif && A.st.sinif.cihaz && aileAyarli()) rpc('sinif_ayril', { p_cihaz: A.st.sinif.cihaz, p_gizli: A.st.sinif.gizli, p_sinif: null }).catch(() => { }); A.modal = null; pilotKuyrukYaz([]); A.st = E.reset(); A.onb = { step: 0, data: {} }; A.tab = 'yol'; A.view = 'home'; A.veliAcik = false; A.secici = !!A.st.profile && E.profiller().liste.length > 1; render(); break;
       case 'tl-kapat': tlKapat(); break;
       case 'tl-sec': { const t = A.st.testLig || (A.st.testLig = {}); t.rumuz = v; A.tlOneri = null; E.save(A.st); render(); tlGonder(true); break; }
       case 'tl-yeni': A.tlOneri = tlOner(); render(); break;
@@ -7913,7 +8008,7 @@ button.card:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 
   // Seri koruyucu: açılışta ve uygulamaya geri dönülünce (gece yarısını geçtiyse) kendiliğinden kontrol edilir
   const seriBak = () => { try { const r = A.st.profile && E.seriKontrol(A.st); if (!r) return; save(); if (A.view !== 'lesson') render();
     setTimeout(() => toast(r.tip === 'korundu' ? `🧊 ${r.gun > 1 ? r.gun + ' gün' : 'Dün'} gelemedin; seri koruyucun serini korudu! Kalan koruyucu: ${r.kalan}` : '🌱 Yeni bir seri başlıyor! Konuların ve yıldızların yerinde duruyor. Bugün 1. gün olsun mu?'), 900); } catch (e) { } };
-  seriBak(); setTimeout(epostaRaporYukle, 3000); setTimeout(istatGonder, 6000); setTimeout(ziyaretSay, 4000); setTimeout(() => tlGonder(true), 5000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { seriBak(); aileKontrol(); pilotAcilis(); ziyaretSay(); tlGonder(false); } else { if (A.st.aile && A.st.aile.kirli) aileGonder(); pilotGonder(); istatGonder(); } });
+  seriBak(); setTimeout(epostaRaporYukle, 3000); setTimeout(istatGonder, 6000); setTimeout(ziyaretSay, 4000); setTimeout(() => tlGonder(true), 5000); setTimeout(() => { sinifUyelikBak(); sinifOzetGonder(false); }, 7000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { seriBak(); aileKontrol(); pilotAcilis(); ziyaretSay(); tlGonder(false); } else { if (A.st.aile && A.st.aile.kirli) aileGonder(); pilotGonder(); istatGonder(); } });
   // Kardeşler: yarım kalmış (adı girilmemiş) oyuncu kayıtlarını temizle; birden çok oyuncu varsa açılışta «Kim oynuyor?»
   { const p = E.profiller(); p.liste.filter(id => id !== p.aktif && !(E.profilOku(id) || {}).profile).forEach(id => E.profilSil(id));
     if (!A.st.profile && E.profiller().liste.length > 1) { const dolu = E.profiller().liste.find(id => (E.profilOku(id) || {}).profile); if (dolu) { E.profilSil(E.profilId()); A.st = E.profilSec(dolu); } }

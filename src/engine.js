@@ -458,6 +458,25 @@
   };
 
   /* ---------------- Veli raporu metni ---------------- */
+  /* Öğretmen paneline giden özet (08.12.2026, §3.17). Yalnız sayılar ve kimlikler: soru metni, cevaplar, veli bilgisi yok.
+     b: çalışılan konu → [ustalık %, cevap sayısı]; y: farklı sorularda tekrarlayan yanılgılar [id, kez]; o: bir kez görülenler;
+     d: düzeltilenler; t: ön bilgi eksikleri [konu, temel]; p: problem çözme aşamaları {aşama: [%, n]}. Sunucu en çok 6 KB kabul eder. */
+  E.sinifOzet = (st, now = Date.now()) => {
+    const fp = E.fingerprint(st), wk = now - 7 * DAY, ses = st.sessions.filter(s => s.at >= wk);
+    const b = {}; SKILLS.forEach(s => { const k = st.skills[s.id]; if (k && k.n > 0) b[s.id] = [Math.round(E.eff(k) * 100), k.n]; });
+    const K = st.kanit || { ilk: 0, ipucu: 0, cozum: 0 }, kn = K.ilk + K.ipucu + K.cozum;
+    const p = {}; fp.problem.asamalar.forEach(a => { if (a.n) p[a.k] = [Math.round(a.acc * 100), a.n]; });
+    const son = st.sessions.reduce((m, s) => Math.max(m, s.at || 0), 0);
+    return {
+      v: 1, xp: ses.reduce((a, s) => a + s.xp, 0), dk: Math.round(ses.reduce((a, s) => a + s.ms, 0) / 60000), gun: new Set(ses.map(s => today(s.at))).size,
+      ders: ses.length, seri: st.streak || 0, son: son ? today(son) : null, toplamXp: st.xp || 0,
+      k: kn ? [K.ilk, K.ipucu, K.cozum] : null, b,
+      y: fp.misList.filter(m => m.active && m.kesin).slice(0, 6).map(m => [m.id, m.n - m.fixed]),
+      o: fp.misList.filter(m => m.active && !m.kesin).slice(0, 4).map(m => m.id),
+      d: fp.misList.filter(m => !m.active && m.n > 0).slice(0, 4).map(m => m.id),
+      t: E.temelEksikler(st, now).slice(0, 3).map(x => [x.sk, x.pre]), p
+    };
+  };
   E.parentReport = (st) => {
     const p = st.profile || {}, fp = E.fingerprint(st), wk = Date.now() - 7 * DAY;
     const ses = st.sessions.filter(s => s.at >= wk), msTop = ses.reduce((a, s) => a + s.ms, 0), mins = msTop > 0 && msTop < 60000 ? '<1' : Math.round(msTop / 60000), xp = ses.reduce((a, s) => a + s.xp, 0);
