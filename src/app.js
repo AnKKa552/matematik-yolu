@@ -1256,7 +1256,7 @@
   function viewPilotDavet() {
     const davet = !!pilotDavet();
     return `<div class="onb pdavet">
-      <div class="pd-veli">👨‍👩‍👧 ${A.onb.rol === 'veli' ? 'Bu ekran veliler için.' : 'Bu ekran veliler için. Lütfen çocuğunuzla birlikte açın.'}</div>
+      <div class="pd-veli">🏡 ${A.onb.rol === 'veli' ? 'Bu ekran veliler için.' : 'Bu ekran veliler için. Lütfen çocuğunuzla birlikte açın.'}</div>
       <div class="center" style="margin-top:12px">${mascot('happy', 110)}</div>
       <h2 class="center" style="margin:6px 0 8px">Hoş geldiniz! Başlamadan tek bir izin</h2>
       <p style="margin:0 0 12px">Matematik Yolu ücretsiz ve eğitim odaklı bir uygulamadır. Sizden yalnız iki şey için izin istiyoruz; ikisi de çocuğunuzun yararına:</p>
