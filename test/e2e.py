@@ -13,9 +13,51 @@ async def main():
         errs=[]
         pg.on('pageerror', lambda e: errs.append('PAGEERR '+str(e)))
         pg.on('console', lambda m: errs.append('CONSOLE '+m.text) if m.type=='error' and 'fonts' not in m.text else None)
+        # --- Veli yolu (09.12.2026): Kim kullanacak? → Veliyim → izin → veli şifresi → çocuğun adı → telefonu çocuğa ver → çocuk bitirir
+        ctxV = await b.new_context(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
+        await ctxV.add_init_script("try{localStorage.setItem('my_vitrin_gecti','1')}catch(e){}")
+        V = await ctxV.new_page(); V.on('pageerror', lambda e: errs.append('PAGEERR(veli) '+str(e)))
+        await V.goto(APP); await V.wait_for_timeout(600)
+        assert await V.query_selector('[data-act=rol][data-v=veli]') and await V.query_selector('[data-act=rol][data-v=ogrenci]') and await V.query_selector('a.onb-sec[href="sinif/"]'), 'İlk açılışta «Kim kullanacak?» (veli, öğrenci, öğretmen)'
+        assert not await V.query_selector('[data-act=pd-katil]'), 'Rol seçilmeden izin ekranı gelmez'
+        await V.screenshot(path=OUT+'00_rol.png')
+        await V.click('[data-act=rol][data-v=veli]'); await V.wait_for_timeout(250)
+        assert await V.query_selector('[data-act=pd-katil]') and not await V.query_selector('#f-pd-ad'), 'Veliyim → tek izin ekranı (rumuz yok)'
+        await V.screenshot(path=OUT+'00_izin.png')
+        await V.click('[data-act=rol-geri]'); await V.wait_for_timeout(200)
+        assert await V.query_selector('[data-act=rol][data-v=veli]'), 'İzin ekranından geri: rol seçimine döner'
+        await V.click('[data-act=rol][data-v=veli]'); await V.click('[data-act=pd-hayir]'); await V.wait_for_timeout(250)
+        assert await V.query_selector('#f-pin1'), 'İzinden sonra veli şifresi'
+        await V.fill('#f-pin1','1234'); await V.fill('#f-pin2','1234'); await V.click('[data-act=onb-next]'); await V.wait_for_timeout(200)
+        assert await V.query_selector('#f-pin1'), 'Kolay şifre (1234) kabul edilmez'
+        await V.fill('#f-pin1','4826'); await V.fill('#f-pin2','4862'); await V.click('[data-act=onb-next]'); await V.wait_for_timeout(200)
+        assert await V.query_selector('#f-pin1'), 'İki şifre farklıysa geçmez'
+        await V.fill('#f-pin2','4826'); await V.click('[data-act=onb-next]'); await V.wait_for_timeout(250)
+        await V.click('[data-act=onb-next]'); await V.wait_for_timeout(150)
+        assert await V.query_selector('#f-name'), 'Ad boşken geçmez'
+        await V.fill('#f-name','Ela'); await V.click('[data-act=onb-next]'); await V.wait_for_timeout(250)
+        assert await V.query_selector('.onb-teslim') and 'Ela' in await V.inner_text('.onb-teslim'), 'Telefonu çocuğa verin ekranı adıyla'
+        await V.screenshot(path=OUT+'00_teslim.png')
+        await V.click('[data-act=onb-next]'); await V.wait_for_timeout(250)
+        assert await V.query_selector('[data-k=his]') and 'Ela' in await V.inner_text('.onb-balon'), 'Çocuk matematikle arası sorusundan devam eder (adıyla)'
+        await V.click('[data-act=onb-geri]'); await V.click('[data-act=onb-geri]'); await V.wait_for_timeout(150)
+        assert await V.input_value('#f-name') == 'Ela', 'Geri ok veli adımlarında adı korur'
+        await V.click('[data-act=onb-next]'); await V.click('[data-act=onb-next]'); await V.click('[data-act=onb-next]'); await V.click('[data-act=onb-next]')
+        await V.click('[data-act=motiv][data-v=kesif]'); await V.click('[data-act=onb-finish-skip]'); await V.wait_for_timeout(300)
+        vr = await V.evaluate("(()=>{const s=window.MY_APP.st;return [s.profile&&s.profile.name, !!(s.veli&&s.veli.pin), s.izin&&s.izin.karar]})()")
+        assert vr == ['Ela', True, 'hayir'], f'Veli yolu: ad, veli şifresi, izin kararı saklanır {vr}'
+        await V.evaluate("(()=>{const a=window.MY_APP;a.tab='veli';window.MY_APP_RENDER();})()"); await V.wait_for_timeout(200)
+        assert await V.query_selector('#f-pin') and not await V.query_selector('#f-pin1'), 'Veli sekmesi şifre ister (yeniden kurdurmaz)'
+        await V.fill('#f-pin','4826'); await V.click('[data-act=veli-pin-gir]'); await V.wait_for_timeout(250)
+        assert not await V.query_selector('#f-pin'), 'Veli şifresiyle Veli alanı açılır'
+        await ctxV.close()
+        # --- Öğrenci yolu: izin ekranı yok, Pi karşılar
         await pg.goto(APP); await pg.wait_for_timeout(600)
-        assert await pg.query_selector('[data-act=pd-katil]') and not await pg.query_selector('#f-pd-ad'), 'İlk açılışta tek izin ekranı (rumuz yok)'
-        await pg.screenshot(path=OUT+'00_izin.png'); await pg.click('[data-act=pd-hayir]'); await pg.wait_for_timeout(200)
+        await pg.click('[data-act=rol][data-v=ogrenci]'); await pg.wait_for_timeout(250)
+        assert not await pg.query_selector('[data-act=pd-katil]') and await pg.query_selector('[data-act=onb-next]'), 'Öğrenciyim → izin ekranı yok, karşılama'
+        await pg.click('[data-act=rol-geri]'); await pg.wait_for_timeout(150)
+        assert await pg.query_selector('[data-act=rol][data-v=ogrenci]'), 'Karşılamadan geri: rol seçimine döner'
+        await pg.click('[data-act=rol][data-v=ogrenci]'); await pg.wait_for_timeout(200)
         await pg.evaluate("window.MY_APP.st.settings.voice=false; window.MY_APP.st.settings.sound=false")
         await pg.screenshot(path=OUT+'01_welcome.png')
         await pg.click('[data-act=onb-next]')

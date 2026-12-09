@@ -58,6 +58,7 @@ async def telefon(b):
     await pg.route(re.compile(r'.*/rest/v1/rpc/.*'), yol)
     await pg.route(re.compile(r'.*cdn\.jsdelivr\.net.*'), lambda r: r.abort())
     await pg.goto(APP); await pg.wait_for_timeout(500)
+    if await pg.query_selector('[data-act=rol][data-v=ogrenci]'): await pg.click('[data-act=rol][data-v=ogrenci]'); await pg.wait_for_timeout(200)
     if await pg.query_selector('[data-act=pd-hayir]'): await pg.click('[data-act=pd-hayir]'); await pg.wait_for_timeout(200)
     await pg.evaluate("window.MY_APP.st.settings.voice=false; window.MY_APP.st.settings.sound=false")
     return ctx, pg, errs

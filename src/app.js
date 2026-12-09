@@ -1247,7 +1247,7 @@
     toast(`👋 Tekrar hoş geldin, ${esc(A.st.profile.name)}!`); render(); return true; }
   const izinKarar = () => !!(A.st.izin || (A.st.pilot && (A.st.pilot.acik || A.st.pilot.karar)) || (A.st.aile && A.st.aile.kod));
   // Davetle gelende her zaman (kayıtlı çocukta da); davetsiz ilk açılışta tanıtım sayfasından sonra, kayıttan önce
-  const pilotDavetGoster = () => !A.secici && (pilotDavet() ? !(A.st.pilot && (A.st.pilot.acik || A.st.pilot.karar)) : (aileAyarli() && !A.st.profile && A.onb.step === 0 && !izinKarar() && !vitrinGoster()));
+  const pilotDavetGoster = () => !A.secici && (pilotDavet() ? !(A.st.pilot && (A.st.pilot.acik || A.st.pilot.karar)) : (aileAyarli() && !A.st.profile && (A.onb.rol === 'veli' ? A.onb.step === 'vpin' : A.onb.step === 0 && A.onb.rol !== 'ogrenci') && !izinKarar() && !vitrinGoster() && !rolGoster()));
   /* Tek izin ekranı (07.11.2026, proje sahibinin isteği): veli uygulamayı ilk açtığında (kayıttan önce) tek bir onay kutusuyla
      hem ilerlemenin bulut yedeğine hem kullanımın isimsiz kaydına (pilot kaydı) izin verir; Veli bölümünde ayrı ayrı onay
      formları yok. Onay şart değildir ("Onay vermeden devam et"), uygulama onaysız da tamamen çalışır (KVKK: özgür irade).
@@ -1256,7 +1256,7 @@
   function viewPilotDavet() {
     const davet = !!pilotDavet();
     return `<div class="onb pdavet">
-      <div class="pd-veli">👨‍👩‍👧 Bu ekran veliler için. Lütfen çocuğunuzla birlikte açın.</div>
+      <div class="pd-veli">👨‍👩‍👧 ${A.onb.rol === 'veli' ? 'Bu ekran veliler için.' : 'Bu ekran veliler için. Lütfen çocuğunuzla birlikte açın.'}</div>
       <div class="center" style="margin-top:12px">${mascot('happy', 110)}</div>
       <h2 class="center" style="margin:6px 0 8px">Hoş geldiniz! Başlamadan tek bir izin</h2>
       <p style="margin:0 0 12px">Matematik Yolu ücretsiz ve eğitim odaklı bir uygulamadır. Sizden yalnız iki şey için izin istiyoruz; ikisi de çocuğunuzun yararına:</p>
@@ -1267,7 +1267,7 @@
       ${A.st.profile ? `<p class="sm" style="margin:10px 0 0">Öğrenci: <b>${esc(A.st.profile.name)}</b></p>` : davet ? `<div class="field" style="margin-top:10px"><label for="f-pd-ad"><b>Öğrencinin rumuzu</b> <span class="muted sm">(takma ad; gerçek adı yazmanız gerekmez)</span></label><input id="f-pd-ad" maxlength="20" autocomplete="off" placeholder="Örn: Kaplan Ela" value="${esc(A.onb.data.name || '')}"></div>` : ''}
       <label class="aile-onay" style="margin-top:10px"><input type="checkbox" id="f-pd-onay"> <span class="sm">Velisi olarak bu açıklamayı okudum; çocuğumun ilerlemesinin yedeklenmesine ve uygulama kullanımının isimsiz kaydedilmesine onay veriyorum.</span></label>
       <button class="btn" data-act="pd-katil" style="margin-top:10px">Onaylıyorum, başlayalım 💙</button>
-      <button class="btn ghost" data-act="pd-hayir">Onay vermeden devam et</button>${!A.st.profile && E.profiller().liste.length > 1 ? '<button class="btn ghost small" data-act="onb-iptal" style="margin-top:6px">← Oyunculara dön</button>' : ''}</div>`;
+      <button class="btn ghost" data-act="pd-hayir">Onay vermeden devam et</button>${A.onb.rol === 'veli' ? '<button class="btn ghost small" data-act="rol-geri" style="margin-top:6px">← Geri</button>' : ''}${!A.st.profile && E.profiller().liste.length > 1 ? '<button class="btn ghost small" data-act="onb-iptal" style="margin-top:6px">← Oyunculara dön</button>' : ''}</div>`;
   }
   // Çocuğun haritasında: başlangıç testi bekliyorsa ya da bitiş testinin zamanı geldiyse küçük bir davet kartı
   function pilotTestKart() {
@@ -1931,7 +1931,50 @@
      Sorular: nereden duydun, ad, matematikle aran, günlük hedef, seni ne mutlu eder. Ad dışındakiler «Geç» ile atlanabilir
      (veri minimizasyonu). Yaş sorulmaz: uygulama zaten 5. sınıf için; çocuğun yaşını bilmek gerekmez (§1-6). Cevaplar
      yalnız bu telefonda kalır (profile.kaynak, profile.his); günlük hedef A.st.dailyGoal olur. */
-  const onbAkis = () => A.onb.rumuzlu ? [0, 'his', 'hedef', 3] : [0, 'kaynak', 1, 'his', 'hedef', 3];
+  const onbAkis = () => A.onb.rol === 'veli' ? ['vpin', 'vad', 'teslim', 'his', 'hedef', 3] : A.onb.rumuzlu ? [0, 'his', 'hedef', 3] : [0, 'kaynak', 1, 'his', 'hedef', 3];
+  /* İlk açılışta «Kim kullanacak?» (09.12.2026, proje sahibinin kararı): veli, öğrenci, öğretmen ayrılır. Hesap açılmaz.
+     Veli yolu: izin ekranı → veli şifresi → çocuğun adı → «telefonu çocuğunuza verin» → çocuk kaydı bitirir.
+     Öğrenci yolu: izin ekranı yok (onay veliye ait; Veli alanında ve haritadaki yedek kartında sonra istenir).
+     Kayıtlı çocukta, kardeş eklerken, pilot davetinde ve yarım kalmış bir izin kararında bu ekran gelmez. */
+  const rolGoster = () => !A.secici && !A.st.profile && !pilotDavet() && !A.onb.rol && A.onb.step === 0 && !vitrinGoster() && E.profiller().liste.length < 2;
+  function viewRol() { A._onbBalon = null; A._onbAdim = null;
+    return `<div class="onb onb-rol"><div class="center" style="margin-top:6px">${PI_GORSEL ? `<img class="hero" src="${PI_GORSEL}kahraman.webp" alt="Pi" width="130" height="130" onerror="this.outerHTML=window.MY_MASCOT_SVG('happy',130)">` : mascot('happy', 130)}</div>
+      <h1 class="center onb-baslik" style="margin:0">Matematik Yolu'na hoş geldiniz!</h1>
+      <p class="center muted" style="margin:0 0 4px;font-size:17px;font-weight:700">Uygulamayı kim kullanacak?</p>
+      <div class="onb-secler giris">
+        <button class="onb-sec" data-act="rol" data-v="veli" style="--i:0"><span class="ic" aria-hidden="true">🏡</span><span class="yz"><b>Veliyim</b><small>Çocuğum için kuruyorum</small></span></button>
+        <button class="onb-sec" data-act="rol" data-v="ogrenci" style="--i:1"><span class="ic" aria-hidden="true">🧒</span><span class="yz"><b>Öğrenciyim</b><small>Hemen oynamaya başlamak istiyorum</small></span></button>
+        <a class="onb-sec" href="sinif/" style="--i:2;text-decoration:none"><span class="ic" aria-hidden="true">🧑‍🏫</span><span class="yz"><b>Öğretmenim</b><small>Sınıf panelini açmak istiyorum</small></span></a>
+      </div>
+      <div style="flex:1"></div>${aileHazir() ? '<button class="btn ghost" data-act="onb-kod">📲 Başka telefonda kullanıyordum</button>' : ''}
+      <p class="onb-veli-not"><a href="gizlilik/" target="_blank" rel="noopener">Gizlilik politikası</a> · <a href="kosullar/" target="_blank" rel="noopener">Kullanım koşulları</a></p></div>`;
+  }
+  // Veli yolunun adımları: şifre, çocuğun adı, telefonu çocuğa verme
+  function viewVeliOnb() { const o = A.onb, d = o.data, ad = esc(d.name || 'çocuğunuz');
+    if (o.step === 'vpin') { const var_ = !!(A.st.veli && A.st.veli.pin);
+      return `<div class="onb onb-soru">${onbUst()}${onbPi(var_ ? 'Veli şifreniz hazır. ✓' : 'Önce size bir veli şifresi belirleyelim. Haftalık rapor ve ayarlar bu şifrenin arkasında durur. 🔒')}
+        ${var_ ? '' : `<div class="field"><label for="f-pin1">Şifre (4 rakam)</label><input id="f-pin1" class="pin-gizli" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" data-lpignore="true"></div>
+        <div class="field"><label for="f-pin2">Şifre tekrar</label><input id="f-pin2" class="pin-gizli" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" data-lpignore="true"></div>
+        <p class="muted sm" style="margin:0">Çocuğunuzun bilmediği 4 rakam seçin (1111, 1234 gibi kolay şifreler kabul edilmez).</p>`}
+        <div class="onb-alt"><button class="btn" data-act="onb-next">Devam et</button></div></div>`; }
+    if (o.step === 'vad') return `<div class="onb onb-soru">${onbUst()}${onbPi('Çocuğunuzun adı ne? Pi onu bu adla çağıracak. 🙂')}
+      <div class="field onb-ad"><label for="f-name">Çocuğun adı</label><input id="f-name" value="${esc(d.name || '')}" placeholder="Örn: Ela" autocomplete="off" maxlength="30"></div>
+      <p class="muted sm" style="margin:0">Yalnız ad yeter; soyadı ya da yaş sormuyoruz.</p>
+      <div class="onb-alt"><button class="btn" data-act="onb-next">Devam et</button></div></div>`;
+    return `<div class="onb onb-soru onb-teslim">${onbUst()}${onbPi(`Hazırız! Şimdi telefonu ${ad} adlı öğrencimize verebilirsiniz. 📱➡️🧒`, 'pi_sevin.webp')}
+      <div class="card"><b>Veli olarak bilmeniz gerekenler</b><ul class="sm" style="margin:6px 0 0;padding-left:20px">
+        <li>Alttaki <b>📊 Veli</b> sekmesine şifrenizle girersiniz: haftalık gelişim raporu, yedek, bildirimler.</li>
+        <li>Öğretmen bir <b>sınıf kodu</b> verdiyse Veli sekmesindeki «Öğretmenin sınıfı» kartına yazın.</li>
+        <li>Haftalık raporu e-postayla almak isterseniz yine Veli sekmesinden açabilirsiniz.</li></ul></div>
+      <div class="onb-alt"><button class="btn" data-act="onb-next">${ad[0] ? ad.charAt(0).toLocaleUpperCase('tr') + ad.slice(1) : 'Çocuğum'} hazır, başlayalım 🚀</button></div></div>`;
+  }
+  // Veli şifresi kurma (Veli alanı ve veli kaydı ortak): doğruysa kaydeder ve true döner
+  function veliPinKur(a, b) {
+    if (!/^\d{4}$/.test(a)) { toast('Şifre 4 rakam olmalı.'); return false; }
+    if (a !== b) { toast('İki şifre aynı değil.'); return false; }
+    if (/^(\d)\1{3}$/.test(a) || '0123456789'.includes(a) || '9876543210'.includes(a)) { toast('Bu şifre çok kolay tahmin edilir (1111, 1234 gibi). Başka bir şifre seçin.'); return false; }
+    const tuz = Math.random().toString(36).slice(2, 10); A.st.veli = { tuz, pin: pinOzet(tuz, a) }; save(); return true;
+  }
   const ONB_KAYNAK = [['ogretmen', '🧑‍🏫', 'Öğretmenimden'], ['aile', '👨‍👩‍👧', 'Ailemden'], ['arkadas', '🧒', 'Arkadaşımdan'], ['youtube', '▶️', 'YouTube\'dan'], ['sosyal', '📱', 'Instagram / TikTok'], ['google', '🔍', 'Google\'da aradım'], ['diger', '💬', 'Başka bir yerden']];
   const ONB_KAYNAK_CEVAP = { ogretmen: 'Öğretmenine benden selam söyle! 👋', aile: 'Ailen seni çok düşünüyor! 💛', arkadas: 'Arkadaşın iyi bir öneri yapmış! 🤝', youtube: 'Videodan buraya, hoş geldin! 🎬', sosyal: 'Ekrandan buraya ışınlandın! ✨', google: 'Araştırmayı seven birine benziyorsun! 🔎', diger: 'Nereden gelirsen gel, hoş geldin! 🌸' };
   const ONB_HIS = [['zor', '😟', 'Zorlanıyorum', 'Bazı konular kafamı karıştırıyor'], ['idare', '🙂', 'İdare eder', 'Bazen kolay, bazen zor'], ['sev', '😄', 'Seviyorum', 'Matematik eğlenceli'], ['usta', '🤩', 'Çok iyiyim', 'Zor sorular istiyorum']];
@@ -1957,13 +2000,14 @@
     return `<div class="onb-secler ${ilk ? 'giris' : ''}">${liste.map(([k, ic, t, alt], i) => `<button class="onb-sec ${String(secili) === String(k) ? 'on' : ''}" data-act="${alan === 'motivation' ? 'motiv' : 'onb-sec'}" data-k="${alan}" data-v="${k}" style="--i:${i}"><span class="ic" aria-hidden="true">${ic}</span><span class="yz"><b>${t}</b>${alt ? `<small>${alt}</small>` : ''}</span></button>`).join('')}</div>`;
   }
   function viewOnboard() {
+    if (A.onb.rol === 'veli' && ['vpin', 'vad', 'teslim'].includes(A.onb.step)) return viewVeliOnb();
     if (A.onb.step === 0 && E.profiller().liste.length > 1 && !A.onbGeriYok) { const h0 = viewOnboard0(); return h0.replace('<div class="onb onb-0">', '<div class="onb onb-0"><button class="chip" data-act="onb-iptal" style="align-self:flex-start">← Oyunculara dön</button>'); }
     if (A.onb.step === 0) return viewOnboard0();
     return viewOnboard1();
   }
   function viewOnboard0() { A._onbBalon = null; A._onbAdim = 0;
     const semboller = ['+', '×', '½', '÷', 'π', '%', '−', '='].map((t, i) => `<i style="--i:${i}">${t}</i>`).join('');
-    return `<div class="onb onb-0"><div class="onb-hero"><div class="onb-semboller" aria-hidden="true">${semboller}</div>${PI_GORSEL ? `<img class="hero" src="${PI_GORSEL}kahraman.webp" alt="Pi" onerror="this.outerHTML=window.MY_MASCOT_SVG('happy',150)">` : mascot('happy', 150)}</div><h1 class="center onb-baslik">Merhaba, ben <em>Pi</em>!</h1><div class="center"><button class="chip" data-act="pi-hello">🔊 Pi'yi dinle</button></div><p class="center muted" style="font-size:18px;font-weight:700">5. sınıf matematiğini seninle oyun gibi öğreneceğiz. Her öğrenci başka bir çiçektir; ben de sana en uygun yolu bulacağım. 🌸</p><div style="flex:1"></div><button class="btn" data-act="onb-next">Başlayalım</button>${aileHazir() ? '<button class="btn ghost" data-act="onb-kod">📲 Başka telefonda kullanıyordum</button>' : ''}<p class="onb-veli-not">Veliler için: <a href="gizlilik/" target="_blank" rel="noopener">Gizlilik politikası</a> · <a href="kosullar/" target="_blank" rel="noopener">Kullanım koşulları</a></p></div>`;
+    return `<div class="onb onb-0"><div class="onb-hero"><div class="onb-semboller" aria-hidden="true">${semboller}</div>${PI_GORSEL ? `<img class="hero" src="${PI_GORSEL}kahraman.webp" alt="Pi" onerror="this.outerHTML=window.MY_MASCOT_SVG('happy',150)">` : mascot('happy', 150)}</div><h1 class="center onb-baslik">Merhaba, ben <em>Pi</em>!</h1><div class="center"><button class="chip" data-act="pi-hello">🔊 Pi'yi dinle</button></div><p class="center muted" style="font-size:18px;font-weight:700">5. sınıf matematiğini seninle oyun gibi öğreneceğiz. Her öğrenci başka bir çiçektir; ben de sana en uygun yolu bulacağım. 🌸</p><div style="flex:1"></div><button class="btn" data-act="onb-next">Başlayalım</button>${aileHazir() ? `<button class="btn ghost" data-act="onb-kod">${A.onb.rol === 'ogrenci' ? '🔁 Daha önce oynadım' : '📲 Başka telefonda kullanıyordum'}</button>` : ''}${A.onb.rol === 'ogrenci' ? '<button class="btn ghost small" data-act="rol-geri">← Geri</button>' : ''}<p class="onb-veli-not">Veliler için: <a href="gizlilik/" target="_blank" rel="noopener">Gizlilik politikası</a> · <a href="kosullar/" target="_blank" rel="noopener">Kullanım koşulları</a></p></div>`;
   }
   function viewOnboard1() { const o = A.onb, d = o.data;
     if (o.step === 'oyuncu') return `<div class="onb"><h2>Tekrar hoş geldin! 👋</h2>
@@ -2187,6 +2231,7 @@
     if (A.secici) h = viewSecici();
     else if (pilotDavetGoster()) h = viewPilotDavet();
     else if (vitrinGoster()) h = viewVitrin();
+    else if (rolGoster()) h = viewRol();
     else if (!A.st.profile) h = viewOnboard();
     else if (A.view === 'lesson') h = viewLesson();
     else if (A.view === 'end') h = viewEnd();
@@ -2508,10 +2553,7 @@
         if ((ph || pm) && !kv) { toast('Telefon ya da e-posta için onay kutusunu işaretlemelisiniz.'); break; }
         Object.assign(p, { name: ad, parentName: pn, parentPhone: ph, parentEmail: pm, kvkk: kv }); save(); A.veliDuzenle = false; toast('Kaydedildi ✓'); render(); break; }
       case 'veli-pin-kur': { const a = (document.getElementById('f-pin1').value || '').trim(), b = (document.getElementById('f-pin2').value || '').trim();
-        if (!/^\d{4}$/.test(a)) { toast('Şifre 4 rakam olmalı.'); break; }
-        if (a !== b) { toast('İki şifre aynı değil.'); break; }
-        if (/^(\d)\1{3}$/.test(a) || '0123456789'.includes(a) || '9876543210'.includes(a)) { toast('Bu şifre çok kolay tahmin edilir (1111, 1234 gibi). Başka bir şifre seçin.'); break; }
-        const tuz = Math.random().toString(36).slice(2, 10); A.st.veli = { tuz, pin: pinOzet(tuz, a) }; save(); A.veliAcik = true; render(); break; }
+        if (!veliPinKur(a, b)) break; A.veliAcik = true; render(); break; }
       case 'veli-pin-gir': { const V = A.st.veli || {}, simdi = Date.now();
         if (A.veliKilit && simdi < A.veliKilit) { toast(`Çok fazla deneme. ${Math.ceil((A.veliKilit - simdi) / 1000)} sn sonra tekrar deneyin.`); break; }
         const a = (document.getElementById('f-pin').value || '').trim();
@@ -2524,9 +2566,13 @@
       case 'onb-next': case 'onb-skip': {
         const o = A.onb, d = o.data;
         if (o.step === 1) { d.name = (document.getElementById('f-name').value || '').trim(); if (!d.name) { toast('Adını yazar mısın? 🙂'); break; } }
+        if (o.step === 'vad') { d.name = (document.getElementById('f-name').value || '').trim(); if (!d.name) { toast('Çocuğunuzun adını yazın.'); break; } }
+        if (o.step === 'vpin' && !(A.st.veli && A.st.veli.pin) && !veliPinKur((document.getElementById('f-pin1').value || '').trim(), (document.getElementById('f-pin2').value || '').trim())) break;
         // Veli bilgileri ve onay çocuğun kaydında sorulmaz; veli bunları şifreli Veli alanında girer
         const akis = onbAkis(), i = akis.indexOf(o.step); o.step = akis[Math.min(i + 1, akis.length - 1)]; render(); scrollTo(0, 0); break; }
-      case 'onb-geri': { const akis = onbAkis(), i = akis.indexOf(A.onb.step); if (i > 0) { A.onb.step = akis[i - 1]; render(); scrollTo(0, 0); } break; }
+      case 'onb-geri': { const akis = onbAkis(), i = akis.indexOf(A.onb.step); if (i > 0) { A.onb.step = akis[i - 1]; render(); scrollTo(0, 0); } else if (A.onb.rol) { A.onb = { step: 0, data: {} }; render(); scrollTo(0, 0); } break; }
+      case 'rol': A.onb = v === 'veli' ? { step: 'vpin', rol: 'veli', data: {} } : { step: 0, rol: 'ogrenci', data: {} }; render(); scrollTo(0, 0); break;
+      case 'rol-geri': A.onb = { step: 0, data: {} }; render(); scrollTo(0, 0); break;
       case 'onb-sec': { const k = el.dataset.k; if (!['kaynak', 'his', 'hedef'].includes(k)) break; A.onb.data[k] = k === 'hedef' ? +v : v; render(); break; }
       case 'cloud-login': { const m = (document.getElementById('f-cloudmail').value || '').trim(); if (!/.+@.+\..+/.test(m)) { toast('Geçerli bir e-posta yazın.'); break; } CL.girisBaglantisi(m).then(() => toast('📩 Giriş bağlantısı gönderildi. E-postanızı açın.'), () => toast('Gönderilemedi, tekrar deneyin.')); break; }
       case 'cloud-logout': CL.cikis().then(() => render()); break;
