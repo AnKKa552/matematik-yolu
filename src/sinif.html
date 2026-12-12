@@ -58,6 +58,22 @@ tr.tik:hover td{background:var(--bg)}
 .cubuk{display:inline-block;height:10px;border-radius:6px;background:var(--ana);vertical-align:middle}
 details summary{cursor:pointer;font-weight:700;color:var(--ana)}
 .satir{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media (max-width:640px){
+  .tablo.kartli table,.tablo.kartli tbody,.tablo.kartli tr,.tablo.kartli td{display:block;width:auto}
+  .tablo.kartli tr:first-child{display:none}
+  .tablo.kartli tr{border:2px solid var(--cizgi);border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--bg)}
+  .tablo.kartli td{border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:right;min-width:0!important}
+  .tablo.kartli td::before{content:attr(data-l);color:var(--soluk);font-weight:700;text-align:left}
+  .tablo.kartli td.ad{font-size:1.05rem;justify-content:flex-start}
+  .tablo.kartli td.ad::before,.tablo.kartli td.ok::before{content:none}
+  .tablo.kartli td.ok{display:none}
+  .ogrt tr{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px 8px}
+  .ogrt td.ad,.ogrt td:not(.tm){grid-column:1/-1}
+  .ogrt tr:first-child{display:none!important}
+  .sayilar{grid-template-columns:repeat(3,1fr);gap:8px}.sayi{padding:10px}.sayi b{font-size:1.35rem}.sayi span{font-size:.78rem}
+  .ogrt td.tm{flex-direction:column;gap:2px;align-items:center;font-size:.78rem;text-align:center}
+}
+
 .odev-blok{border-top:2px solid var(--cizgi);margin-top:14px;padding-top:12px}
 .konular{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px}
 .kutu{display:flex;align-items:center;gap:8px;font-weight:600;margin:0;min-height:36px}
@@ -180,12 +196,12 @@ select:focus{outline:3px solid var(--ana)}
     var bas = '<tr><th>Öğrenci</th><th>Son ders</th><th class="s">Bu hafta</th><th class="s">İlk denemede</th>' + TEMA.map(function (t) { return '<th class="s" title="' + esc(t.ad) + '">' + esc(t.kisa) + '</th>'; }).join('') + '<th></th></tr>';
     var satir = U.map(function (u) {
       var o = u.ozet || {}, k = o.k, ilk = k && (k[0] + k[1] + k[2]) >= 5 ? Math.round(100 * k[0] / (k[0] + k[1] + k[2])) : null;
-      return '<tr class="tik" data-e="ogr" data-v="' + esc(u.id) + '"><td><b>' + esc(u.ad) + '</b>' + ((o.y || []).length ? ' <span class="etk">' + o.y.length + ' yanılgı</span>' : '') + '</td><td>' + esc(sonYazi(o)) + '</td>' +
-        '<td class="s">' + (o.dk || 0) + ' dk</td><td class="s">' + yuzde(ilk) + '</td>' +
-        TEMA.map(function (t) { var v = temaUst(o, t); return '<td class="s"><span class="isi ' + isiSinif(v) + '">' + (v == null ? '–' : v) + '</span></td>'; }).join('') +
-        '<td class="s">›</td></tr>';
+      return '<tr class="tik" data-e="ogr" data-v="' + esc(u.id) + '"><td class="ad"><b>' + esc(u.ad) + '</b>' + ((o.y || []).length ? ' <span class="etk">' + o.y.length + ' yanılgı</span>' : '') + '</td><td data-l="Son ders">' + esc(sonYazi(o)) + '</td>' +
+        '<td class="s" data-l="Bu hafta">' + (o.dk || 0) + ' dk</td><td class="s" data-l="İlk denemede">' + yuzde(ilk) + '</td>' +
+        TEMA.map(function (t) { var v = temaUst(o, t); return '<td class="s tm" data-l="' + esc(t.kisa) + '" title="' + esc(t.ad) + '"><span class="isi ' + isiSinif(v) + '">' + (v == null ? '–' : v) + '</span></td>'; }).join('') +
+        '<td class="s ok">›</td></tr>';
     }).join('');
-    var tablo = '<div class="kart"><h2>Öğrenciler</h2><p class="not">Tema sütunları o temada çalışılan konuların ortalama ustalığı (0–100). «–»: henüz çalışılmadı. Ayrıntı için öğrenciye dokunun.</p><div class="tablo"><table>' + bas + satir + '</table></div></div>';
+    var tablo = '<div class="kart"><h2>Öğrenciler</h2><p class="not">Tema sütunları o temada çalışılan konuların ortalama ustalığı (0–100). «–»: henüz çalışılmadı. Ayrıntı için öğrenciye dokunun.</p><div class="tablo kartli ogrt"><table>' + bas + satir + '</table></div></div>';
     var zayif = '<div class="kart"><h2>Sınıfın en çok zorlandığı konular</h2>' + (Ks.length ? '<table><tr><th>Konu</th><th class="s">Ortalama</th><th class="s">Çalışan</th></tr>' +
       Ks.map(function (x) { return '<tr><td>' + esc(becAd(x.id)) + '</td><td class="s"><span class="isi ' + isiSinif(x.ort) + '">' + x.ort + '</span></td><td class="s">' + x.n + '</td></tr>'; }).join('') + '</table>' : '<p class="bos">Henüz veri yok.</p>') + '</div>';
     var yan = '<div class="kart"><h2>Sınıfta sık görülen kavram yanılgıları</h2><p class="not">Farklı sorularda en az iki kez tekrarlayan yanılgılar; kaç öğrencide görüldüğü.</p>' + (Ys.length ? '<table>' +
@@ -213,14 +229,14 @@ select:focus{outline:3px solid var(--ana)}
         var ust = 0, k = 0; (o.beceriler || []).forEach(function (id) { var x = oz.b && oz.b[id]; if (x) { ust += x[0]; k++; } });
         var yz = n == null ? 0 : Math.min(100, Math.round(100 * n / o.hedef));
         var durum = n == null ? '<span class="not">henüz açmadı</span>' : n >= o.hedef ? '<b style="color:var(--ok)">✓ tamam</b>' : n === 0 ? '<span class="not">başlamadı</span>' : '<span class="not">sürüyor</span>';
-        return '<tr><td><b>' + esc(u.ad) + '</b></td><td style="min-width:150px"><span class="cubuk" style="width:' + Math.max(4, Math.round(yz * 0.9)) + 'px;' + (n != null && n >= o.hedef ? 'background:var(--ok)' : '') + '"></span> ' + (n == null ? '–' : n) + ' / ' + o.hedef + '</td>' +
-          '<td class="s">' + yuzde(ilk) + '</td><td class="s"><span class="isi ' + isiSinif(k ? Math.round(ust / k) : null) + '">' + (k ? Math.round(ust / k) : '–') + '</span></td><td>' + durum + '</td></tr>';
+        return '<tr><td class="ad"><b>' + esc(u.ad) + '</b></td><td data-l="Çözülen" style="min-width:150px"><span class="cubuk" style="width:' + Math.max(4, Math.round(yz * 0.9)) + 'px;' + (n != null && n >= o.hedef ? 'background:var(--ok)' : '') + '"></span> ' + (n == null ? '–' : n) + ' / ' + o.hedef + '</td>' +
+          '<td class="s" data-l="İlk denemede">' + yuzde(ilk) + '</td><td class="s" data-l="Konu ustalığı"><span class="isi ' + isiSinif(k ? Math.round(ust / k) : null) + '">' + (k ? Math.round(ust / k) : '–') + '</span></td><td data-l="Durum">' + durum + '</td></tr>';
       }).join('');
       var tamam = U.filter(function (u) { var a = u.ozet && u.ozet.od && u.ozet.od[o.id]; return a && a[0] >= o.hedef; }).length;
       return '<div class="odev-blok"><div class="satir"><div style="flex:1"><b>' + esc(o.baslik) + '</b> <span class="etk">' + esc(sonTarih(o.son)) + '</span> <span class="etk">' + tamam + '/' + U.length + ' tamamladı</span>' +
         '<div class="not">' + (o.beceriler || []).map(function (id) { return esc(becAd(id)); }).join(' · ') + ' · hedef ' + o.hedef + ' soru · verildi ' + tarih(o.olusturma) + '</div></div>' +
         '<button class="tehlike" data-e="odev-kaldir" data-v="' + esc(o.id) + '">Kaldır</button></div>' +
-        (U.length ? '<div class="tablo"><table><tr><th>Öğrenci</th><th>Çözülen</th><th class="s">İlk denemede</th><th class="s">Konu ustalığı</th><th>Durum</th></tr>' + sat + '</table></div>' : '<p class="bos">Sınıfta henüz öğrenci yok.</p>') + '</div>';
+        (U.length ? '<div class="tablo kartli"><table><tr><th>Öğrenci</th><th>Çözülen</th><th class="s">İlk denemede</th><th class="s">Konu ustalığı</th><th>Durum</th></tr>' + sat + '</table></div>' : '<p class="bos">Sınıfta henüz öğrenci yok.</p>') + '</div>';
     }).join('');
     return '<div class="kart"><div class="satir"><h2 style="flex:1;margin:0">📝 Ödevler</h2><button data-e="odev-yeni">+ Ödev ver</button></div>' + form +
       (O.length ? liste : '<p class="bos" style="margin-top:10px">Henüz ödev yok. «Ödev ver» ile bir ünite seçin; öğrencilerin kaç soru çözdüğünü ve ne kadar doğru yaptığını burada görürsünüz.</p>') + '</div>';
