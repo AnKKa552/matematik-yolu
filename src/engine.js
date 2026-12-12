@@ -155,6 +155,13 @@
     // Ön bilgi yoklaması: çocuk bu konuda zorlanınca altındaki temel konudan 2 kısa soru (ders sayacını ilerletmez)
     const tk = ses.temelKontrol; if (tk && tk.n < E.TEMEL_SORU) { const q = E.makeQ(tk.pre, 1, 'telafi'); q.temel = { pre: tk.pre, sk: tk.sk, sira: tk.n + 1 }; return q; }
     let id = ses.skill;
+    // Öğretmen ödevi (12.12.2026): yalnız ödevdeki konular; tekrar ve ön bilgi yoklaması karışmaz.
+    // Konu sırası: bu derste en az sorulan, eşitse ustalığı en düşük olan.
+    if (ses.odev && ses.odev.length) {
+      const say = (k) => ses.answered.filter(a => a.skill === k && !a.rescue).length;
+      id = ses.odev.slice().sort((a, b) => (say(a) - say(b)) || (E.eff(st.skills[a]) - E.eff(st.skills[b])))[0];
+      return E.makeQ(id, E.levelFor(st, id, { lastWrong: ses.lastWrong, streak: ses.streak }));
+    }
     if (ses.mode === 'mistakes' && st.mistakes.length) { const m = st.mistakes[ses.i % st.mistakes.length]; const q = E.makeQ(m.skill, m.lv); q.replay = true; return q; }
     if (ses.mode === 'review' || ses.mode === 'mix') { const due = E.dueSkills(st); const pool = due.length ? due.map(d => d.id) : SKILLS.filter(s => st.skills[s.id].n > 0).map(s => s.id); id = pool.length ? pool[ses.i % pool.length] : SKILLS[0].id; }
     if (ses.mode === 'speed') { const pool = SKILLS.filter(s => E.eff(st.skills[s.id]) >= 0.3).map(s => s.id); id = pool.length ? pool[Math.floor(Math.random() * pool.length)] : ['n_karsilastir', 'e_oncelik', 'f_karsilastir', 'a_cevre'][Math.floor(Math.random() * 4)]; const q = E.makeQ(id, 1, true); return q; }
@@ -280,7 +287,7 @@
     return aday.length ? aday.sort((a, b) => a.m - b.m)[0].pre : null;
   };
   E.temelTetikle = (st, ses, q, kanit) => {
-    if (!['lesson', 'learn'].includes(ses.mode) || ses.temelKontrol || q.skill !== ses.skill || q.rescue || kanit !== 'cozum') return;
+    if (!['lesson', 'learn'].includes(ses.mode) || ses.odev || ses.temelKontrol || q.skill !== ses.skill || q.rescue || kanit !== 'cozum') return;
     const cozum = ses.answered.filter(a => a.skill === ses.skill && !a.rescue && a.kanit === 'cozum').length;
     if (cozum < 2) return;
     const pre = E.temelAday(st, ses.skill); if (!pre) return;

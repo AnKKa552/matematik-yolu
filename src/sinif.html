@@ -226,18 +226,20 @@ select:focus{outline:3px solid var(--ana)}
       (O.length ? liste : '<p class="bos" style="margin-top:10px">Henüz ödev yok. «Ödev ver» ile bir ünite seçin; öğrencilerin kaç soru çözdüğünü ve ne kadar doğru yaptığını burada görürsünüz.</p>') + '</div>';
   }
   function odevFormKur() {
-    var f = document.getElementById('fo'); if (!f) return;
+    var f = document.getElementById('fo'); if (!f || f.dataset.kuruldu) return; f.dataset.kuruldu = '1';
     var ot = document.getElementById('ot'), ok = document.getElementById('ok'), ob = document.getElementById('ob');
     var doldur = function () { var t = TEMA[+ot.value]; ok.innerHTML = t.beceriler.map(function (id) { return '<label class="kutu"><input type="checkbox" value="' + esc(id) + '" checked> ' + esc(becAd(id)) + '</label>'; }).join(''); ob.value = t.ad; };
     ot.addEventListener('change', doldur); doldur();
     f.addEventListener('submit', function (e) {
       e.preventDefault(); var h = document.getElementById('oe'), bec = Array.prototype.slice.call(ok.querySelectorAll('input:checked')).map(function (x) { return x.value; });
       if (!bec.length) { h.textContent = 'En az bir konu seçin.'; return; }
-      var son = document.getElementById('os').value || null;
+      var son = document.getElementById('os').value || null, dg = f.querySelector('button[type=submit]');
+      if (dg.disabled) return; dg.disabled = true; dg.textContent = 'Gönderiliyor…';
+      var ac = function () { dg.disabled = false; dg.textContent = 'Ödevi ver'; };
       rpc('odev_ver', { p_belirtec: oturum(), p_sinif: D.sinif, p_baslik: ob.value, p_beceriler: bec, p_hedef: +document.getElementById('oh').value, p_son: son }).then(function (r) {
         if (r && r.ok) { yukle(); return; }
-        h.textContent = { baslik: 'Ödevin adını yazın.', beceri: 'Konu seçimi geçersiz.', hedef: 'Hedef 5 ile 200 soru arasında olmalı.', son: 'Son tarih bugünden sonra ve en çok 4 ay ileride olmalı.', cok: 'Bir sınıfta aynı anda en çok 20 ödev olabilir.', oturum: HATA.oturum }[r && r.hata] || 'Ödev verilemedi.';
-      }).catch(function () { h.textContent = 'Sunucuya ulaşılamadı.'; });
+        ac(); h.textContent = { baslik: 'Ödevin adını yazın.', beceri: 'Konu seçimi geçersiz.', hedef: 'Hedef 5 ile 200 soru arasında olmalı.', son: 'Son tarih bugünden sonra ve en çok 4 ay ileride olmalı.', cok: 'Bir sınıfta aynı anda en çok 20 ödev olabilir.', oturum: HATA.oturum }[r && r.hata] || 'Ödev verilemedi.';
+      }).catch(function () { ac(); h.textContent = 'Sunucuya ulaşılamadı.'; });
     });
   }
 

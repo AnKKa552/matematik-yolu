@@ -197,13 +197,15 @@ async def main():
         ok('Şimdilik ödev yok' in await pg.inner_text('.sinif-modal'), 'Pencere: sınıf görünüyor, ödev yok')
         # Öğretmen ödev verir
         await t.reload(); await t.wait_for_timeout(800)
-        await t.click('[data-e=odev-yeni]'); await t.wait_for_timeout(200)
+        for _ in range(3):
+            await t.click('[data-e=odev-yeni]'); await t.wait_for_timeout(120)
+        await t.wait_for_timeout(100)
         temalar = await t.eval_on_selector_all('#ot option', 'o=>o.map(x=>x.textContent)')
         ki = [i for i, x in enumerate(temalar) if 'Kesir' in x][0]
         await t.select_option('#ot', str(ki)); await t.wait_for_timeout(100)
         ok(await t.input_value('#ob') != '' and len(await t.query_selector_all('#ok input:checked')) >= 3, 'Ünite seçilince konular ve ad dolar')
         await t.select_option('#oh', '10'); await t.click('#fo button[type=submit]'); await t.wait_for_timeout(800)
-        ok(len(S['odev']) == 1, 'Ödev verildi')
+        ok(len(S['odev']) == 1, 'Form üç kez açılıp kapansa da tek ödev gider (%d)' % len(S['odev']))
         od = list(S['odev'].values())[0] if S['odev'] else {}
         ok('henüz açmadı' in await t.inner_text('body'), 'Panel: öğrenci ödevi henüz açmadı')
         # Uygulama ödevi alır
@@ -217,6 +219,12 @@ async def main():
         await pg.click('.odev-kart [data-act=odev-calis]'); await pg.wait_for_timeout(1500)
         sk = await pg.evaluate("window.MY_APP.ses && window.MY_APP.ses.skill")
         ok(sk in od.get('beceriler', []), 'Çalış: ödevdeki konudan ders başladı (%s)' % sk)
+        yabanci = await pg.evaluate("""(()=>{const A=window.MY_APP,E=window.MY_E;const s=E.newSession(A.st,'lesson',A.ses.odev[0]);s.odev=A.ses.odev.slice();
+          for(const id of ['n_okuma','a_alan','n_toplacikar']){A.st.skills[id].n=8;A.st.skills[id].last=Date.now()-40*864e5;A.st.skills[id].half=24;}
+          const L=[];for(let i=0;i<60;i++){const q=E.nextQ(A.st,s);L.push(q.skill);E.record(A.st,s,q,{ok:i%4!==0,mis:null},3000,false);s.lastWrong=false;}
+          return L.filter(k=>!s.odev.includes(k));})()""")
+        ok(not yabanci, 'Ödev dersinde başka konudan soru gelmez (tekrar ve yoklama karışmaz) %s' % yabanci[:5])
+        await pg.evaluate("(()=>{const P=window.MY_APP.st.sinif.ilerleme;for(const k in P)P[k]=[0,0];})()")
         await pg.evaluate(KAYDET4)
         il = await pg.evaluate("JSON.stringify(window.MY_E.odevIlerleme(window.MY_APP.st))")
         ok('[4,3]' in il, 'Ödev sayacı: 4 soru, 3 ilk denemede (%s)' % il)

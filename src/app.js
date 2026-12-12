@@ -2312,8 +2312,8 @@
 
   /* =================== AKIŞ =================== */
   const TIPS = ['Hata yapmak, beynin yeni bağlantılar kurmasıdır.', 'Her gün 10 dakika, haftada bir saatten daha etkilidir.', 'Zorlandığın soru, en çok öğrendiğin sorudur.', 'Bir konuyu birine anlatabiliyorsan, gerçekten öğrenmişsindir.', 'Unuttuğun konuyu tekrar etmek, onu daha kalıcı yapar.', 'Uykudan önce yaptığın kısa tekrar, ertesi güne taşınır.'];
-  function startSession(mode, skillId, theme) {
-    A.modal = null; A.ses = E.newSession(A.st, mode, skillId, theme);
+  function startSession(mode, skillId, theme, ek) {
+    A.modal = null; A.ses = E.newSession(A.st, mode, skillId, theme); if (ek) Object.assign(A.ses, ek);
     if (!['speed', 'placement'].includes(mode)) { $app.innerHTML = `<div class="mid">${mascot('', 110)}<div class="muted" style="font-weight:900;letter-spacing:.08em">HAZIRLANIYOR…</div><p style="font-weight:800;max-width:300px;text-align:center">💡 ${pick(TIPS)}</p></div>`; return setTimeout(() => startSession2(mode, skillId), 900); }
     startSession2(mode, skillId);
   }
@@ -2562,7 +2562,7 @@
       case 'sinif-ekle': A.sinifEkle = true; if (A.modal && A.modal.includes('sinif-modal')) A.modal = sinifModal(); render(); break;
       case 'sinif-ac': A.sinifEkle = false; A.modal = sinifModal(); sfx.tap(); render(); sinifUyelikBak(); break;
       case 'sinif-veliye': A.modal = null; A.tab = 'veli'; render(); window.scrollTo(0, 0); break;
-      case 'odev-calis': { const o = sinifOdevler().find(x => x.id === v); if (!o) break; startSession('lesson', odevKonu(o)); break; }
+      case 'odev-calis': { const o = sinifOdevler().find(x => x.id === v); if (!o) break; startSession('lesson', odevKonu(o), null, { odev: o.beceriler.slice() }); break; }
       case 'sinif-katil': {
         const kod = (document.getElementById('f-sinif-kod') || {}).value || '', ad = ((document.getElementById('f-sinif-ad') || {}).value || '').trim(), onay = document.getElementById('f-sinif-onay') && document.getElementById('f-sinif-onay').checked;
         A.sinifTaslak = { kod, ad };

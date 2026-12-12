@@ -33,6 +33,9 @@ begin
   if p_son is not null and (p_son < current_date or p_son > current_date + 120) then return jsonb_build_object('ok', false, 'hata', 'son'); end if;
   if (select count(*) from sinif_odev where sinif_id = p_sinif and (son is null or son >= current_date - 14)) >= 20 then
     return jsonb_build_object('ok', false, 'hata', 'cok'); end if;
+  -- Çift gönderim (düğmeye iki kez basma, 12.12.2026'da yaşandı): aynı ödev 1 dakika içinde yeniden yazılmaz
+  if exists (select 1 from sinif_odev where sinif_id = p_sinif and baslik = b and beceriler = p_beceriler and olusturma > now() - interval '1 minute') then
+    return jsonb_build_object('ok', true, 'tekrar', true); end if;
   insert into sinif_odev (sinif_id, baslik, beceriler, hedef, son) values (p_sinif, b, p_beceriler, p_hedef, p_son);
   return jsonb_build_object('ok', true);
 end $$;
