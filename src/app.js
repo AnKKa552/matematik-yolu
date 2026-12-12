@@ -654,10 +654,10 @@
     return `${topbar()}<div class="scroll">
       <div class="row" style="margin:4px 0 10px">${dolapPi(64)}<div class="speech grow">${greet} ${due ? (due === 1 ? 'Bir konunu tazeleme zamanı geldi 🔁' : 'Bugün kısa bir tekrar yapalım mı? 🔁') : A.st.streak ? `Serin ${A.st.streak} gün, devam! 🔥` : 'Bugün bir ders yapalım mı? 🚀'}</div></div>
       <div class="diyar-bas"><div><b>🗺️ ${DIYAR}</b><span class="muted sm"> · ${done}/${SKILLS.length} konu · ${Object.keys(A.st.trophies).length}/7 kupa</span></div><div class="bar"><i style="width:${Math.round(100 * done / SKILLS.length)}%"></i></div></div>
-      ${okulKart()}${pilotTestKart()}${yedekUyari()}
+      ${odevKart()}${okulKart()}${pilotTestKart()}${yedekUyari()}
       <div class="themes bolge-atla">${THEMES.map(t => `<button class="chip ${t.id === simdiki ? 'on' : ''}" data-act="theme" data-v="${t.id}">${t.icon} ${bolgeAd(t.id)}</button>`).join('')}</div>
       <div class="path harita tek">${bolgeler}</div>
-    </div>${bolgeSabitHtml()}<button class="yer-git" data-act="yer-git" aria-label="Kaldığım yere git" hidden><span class="yg-ok">⬇</span><span class="yg-yazi">Kaldığım yer</span></button>${nav()}`;
+    </div>${bolgeSabitHtml()}<button class="yer-git" data-act="yer-git" aria-label="Kaldığım yere git" hidden><span class="yg-ok">⬇</span><span class="yg-yazi">Kaldığım yer</span></button>${sinifGitHtml()}${nav()}`;
   }
   /* Sabit bölge başlığı (11.11.2026, proje sahibinin isteği): haritada aşağı inince bölgenin kapı kartı kaybolur;
      üstte küçük, bölge renginde bir başlık kalır ve kaydırdıkça bulunulan bölgeye göre değişir. Dokununca bölgenin başına gider. */
@@ -677,7 +677,7 @@
     let hangi = null;
     yol.querySelectorAll('.bolge').forEach(b => { const r = b.getBoundingClientRect(), k = b.querySelector('.bolge-kapi'); if (r.top < ust + 70 && r.bottom > ust + 70 && k && k.getBoundingClientRect().bottom < ust + 6) hangi = b.id.slice(6); });
     sabit.hidden = !hangi; sabit.querySelectorAll('.bs').forEach(b => { b.hidden = b.dataset.v !== hangi; });
-    if (masa) { sabit.style.cssText = `top:${ust}px;left:${R.left + 8}px;width:${R.width - 16}px;transform:none`; git.style.cssText = `right:auto;left:${R.right - 168}px;bottom:24px`; } else { sabit.style.cssText = ''; git.style.cssText = ''; }
+    if (masa) { sabit.style.cssText = `top:${ust}px;left:${R.left + 8}px;width:${R.width - 16}px;transform:none`; git.style.cssText = `right:auto;left:${R.right - 168}px;bottom:24px`; const sg = document.querySelector('.sinif-git'); if (sg) sg.style.cssText = `left:${R.left + 12}px;bottom:24px`; } else { sabit.style.cssText = ''; git.style.cssText = ''; const sg = document.querySelector('.sinif-git'); if (sg) sg.style.cssText = ''; }
     const cur = yol.querySelector('.node.cur'); let yon = 0;
     if (cur) { const c = cur.getBoundingClientRect(); if (c.bottom < ust + (hangi ? 60 : 0)) yon = -1; else if (c.top > alt - 10) yon = 1; }
     git.hidden = !yon; git.classList.toggle('yukari', yon < 0);
@@ -1488,9 +1488,59 @@
     rpc('sinif_uyeliklerim', { p_cihaz: s.cihaz, p_gizli: s.gizli }).then(r => {
       if (!r || !r.ok || !Array.isArray(r.uyelikler)) return;
       const once = JSON.stringify(s.uyelik || []);
-      s.uyelik = r.uyelikler.slice(0, 5).map(u => ({ sinif: String(u.sinif || ''), sinif_ad: String(u.sinif_ad || '').slice(0, 40), ogretmen: String(u.ogretmen || '').slice(0, 60) }));
-      if (JSON.stringify(s.uyelik) !== once) { E.save(A.st); if (A.tab === 'veli' && A.veliAcik && A.view === 'home') render(); }
+      s.uyelik = r.uyelikler.slice(0, 5).map(u => ({ sinif: String(u.sinif || ''), sinif_ad: String(u.sinif_ad || '').slice(0, 40), ogretmen: String(u.ogretmen || '').slice(0, 60),
+        odevler: (Array.isArray(u.odevler) ? u.odevler : []).slice(0, 10).map(odevTemiz).filter(o => o.id && o.beceriler.length) }));
+      // eski ödevlerin sayaçları atılır
+      const gecerli = new Set(); s.uyelik.forEach(u => u.odevler.forEach(o => gecerli.add(o.id)));
+      if (s.ilerleme) Object.keys(s.ilerleme).forEach(k => { if (!gecerli.has(k)) delete s.ilerleme[k]; });
+      if (JSON.stringify(s.uyelik) !== once) { E.save(A.st); if (A.view === 'home' && ((A.tab === 'veli' && A.veliAcik) || A.tab === 'yol')) render(); }
     }).catch(() => { });
+  }
+  // Öğretmen ödevi (12.12.2026): sunucudan gelen ödev yalnız bilinen konuları taşır, metinler kısaltılır (ekranda yine esc)
+  const odevTemiz = (o) => ({ id: /^[0-9a-f-]{36}$/.test(String(o && o.id)) ? String(o.id) : '', baslik: String((o && o.baslik) || 'Ödev').slice(0, 60),
+    beceriler: (Array.isArray(o && o.beceriler) ? o.beceriler : []).filter(id => typeof id === 'string' && SKILL[id]).slice(0, 12),
+    hedef: Math.max(5, Math.min(200, Math.round(+(o && o.hedef) || 20))), son: /^\d{4}-\d{2}-\d{2}$/.test(String(o && o.son)) ? String(o.son) : null });
+  const sinifOdevler = () => { const s = A.st.sinif, P = (s && s.ilerleme) || {}, L = [];
+    ((s && s.uyelik) || []).forEach(u => (u.odevler || []).forEach(o => { const a = P[o.id] || [0, 0]; L.push(Object.assign({}, o, { sinif_ad: u.sinif_ad, ogretmen: u.ogretmen, n: a[0], ilk: a[1], bitti: a[0] >= o.hedef })); }));
+    return L; };
+  const sonYazi = (son) => { if (!son) return ''; const g = Math.round((new Date(son + 'T23:59:00') - Date.now()) / 864e5);
+    return g < 0 ? 'süresi geçti' : g === 0 ? 'son gün bugün' : g === 1 ? 'son gün yarın' : `son ${new Date(son + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`; };
+  // Ödevde sıradaki konu: en az soru çözülen, eşitse ustalığı düşük olan (çözülen sayısı telefonda tutulmuyor; ustalık ve cevap sayısıyla)
+  const odevKonu = (o) => o.beceriler.slice().sort((a, b) => { const A1 = A.st.skills[a] || {}, B1 = A.st.skills[b] || {}; return (E.eff(A1) - E.eff(B1)) || ((A1.n || 0) - (B1.n || 0)); })[0];
+  function odevSatir(o, kucuk) {
+    const yz = Math.min(100, Math.round(100 * o.n / o.hedef)), konu = o.beceriler.map(id => SKILL[id].title).join(' · ');
+    return `<div class="odev ${o.bitti ? 'bitti' : ''}"><div class="od-ust"><span class="od-ic" aria-hidden="true">${o.bitti ? '✅' : '📝'}</span><div class="grow"><b>${esc(o.baslik)}</b><div class="sm muted">${esc(o.ogretmen)}${o.son ? ' · ' + sonYazi(o.son) : ''}</div></div>
+      <button class="btn ${o.bitti ? 'ghost ' : ''}small" data-act="odev-calis" data-v="${esc(o.id)}">${o.bitti ? 'Tekrar' : 'Çalış'}</button></div>
+      ${kucuk ? '' : `<div class="sm od-konu">${esc(konu)}</div>`}
+      <div class="od-bar" role="progressbar" aria-label="Ödev ilerlemesi" aria-valuemin="0" aria-valuemax="${o.hedef}" aria-valuenow="${Math.min(o.n, o.hedef)}"><i style="width:${yz}%"></i></div>
+      <div class="sm od-say">${o.bitti ? `Tamamlandı! ${o.n} soru çözdün 🎉` : `${o.n} / ${o.hedef} soru`}</div></div>`;
+  }
+  // Haritada ödev kartı: süresi geçmemiş ödevler (en çok 2), bitmeyenler önce
+  function odevKart() {
+    const L = sinifOdevler().filter(o => !o.son || sonYazi(o.son) !== 'süresi geçti').sort((a, b) => (a.bitti - b.bitti) || String(a.son || '9').localeCompare(String(b.son || '9')));
+    if (!L.length) return '';
+    return `<div class="card odev-kart"><div class="row" style="align-items:center;margin-bottom:4px"><b class="grow">🏫 Öğretmeninin ödevi</b>${L.length > 2 ? `<button class="btn ghost small" data-act="sinif-ac">Tümü (${L.length})</button>` : ''}</div>${L.slice(0, 2).map(o => odevSatir(o, true)).join('')}</div>`;
+  }
+  // Haritada sol altta «Sınıfım» düğmesi: kodu girip sınıfa katılma ve ödevler (sunucu kuruluysa)
+  const sinifGitHtml = () => { if (sinifKurulu !== true && !sinifVar()) { sinifSunucuBak(); return ''; }
+    const ac = sinifOdevler().filter(o => !o.bitti && (!o.son || sonYazi(o.son) !== 'süresi geçti')).length;
+    return `<button class="sinif-git" data-act="sinif-ac" aria-label="${sinifVar() ? 'Sınıfım' : 'Sınıfa gir'}"><span class="sg-ic" aria-hidden="true">🏫</span><span>${sinifVar() ? 'Sınıfım' : 'Sınıfa gir'}</span>${ac ? `<span class="sg-say">${ac}</span>` : ''}</button>`; };
+  function sinifModal() {
+    const s = A.st.sinif || {}, u = s.uyelik || [], p = A.st.profile || {}, V = A.st.veli || {}, L = sinifOdevler();
+    const form = (u.length && !A.sinifEkle) ? `<button class="btn ghost" style="margin-top:10px" data-act="sinif-ekle">+ Başka bir sınıfa katıl</button>` : `<div class="sinif-form">
+      <h3 style="margin:12px 0 4px">${u.length ? 'Başka bir sınıfa katıl' : 'Öğretmeninin verdiği kodla sınıfa gir'}</h3>
+      <div class="field"><label for="f-sinif-kod">Sınıf kodu (6 harf)</label><input id="f-sinif-kod" class="sinif-kod-giris" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8" placeholder="K7M2QX" value="${esc(A.sinifTaslak ? A.sinifTaslak.kod : '')}"></div>
+      <div class="field"><label for="f-sinif-ad">Öğretmenin göreceği adın</label><input id="f-sinif-ad" autocomplete="off" maxlength="30" value="${esc(A.sinifTaslak ? A.sinifTaslak.ad : (p.name || ''))}"></div>
+      ${V.pin ? `<div class="veli-onay-kutu"><b>👨‍👩‍👧 Velinin onayı</b><p class="sm muted" style="margin:4px 0 8px">Öğretmen senin adını, konulardaki ilerlemeni ve zorlandığın yerleri görecek. Bu yüzden velinin onay vermesi gerekiyor. Telefonu velinize verin.</p>
+        <label class="aile-onay"><input type="checkbox" id="f-sinif-onay"> <span class="sm">Velisi olarak, çocuğumun adının ve öğrenme özetinin bu sınıfın öğretmeniyle paylaşılmasına onay veriyorum.</span></label>
+        <div class="field"><label for="f-sinif-pin">Veli şifresi</label><input id="f-sinif-pin" class="pin-gizli" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+        <details class="aile-detay"><summary class="sm"><b>Öğretmen neyi görür?</b></summary><p class="sm muted" style="margin:6px 0 0">Yazılan ad, konulara göre ustalık, haftalık çalışma süresi ve XP, ilk denemede doğruluk, ödev ilerlemesi, sık düşülen kavram yanılgıları ve ön bilgi eksikleri. Soruların metni, verilen cevaplar, veli bilgileri ve aile kodu gitmez. Sınıftan ayrılınca ya da öğretmen sınıfı silince kayıt silinir. Ayrıntılar <a href="gizlilik/" target="_blank" rel="noopener">gizlilik politikasında</a>.</p></details></div>
+        <button class="btn" style="margin-top:10px;width:100%" data-act="sinif-katil" data-v="harita">Sınıfa katıl</button>`
+      : `<div class="veli-onay-kutu"><b>👨‍👩‍👧 Önce velinin şifresi gerekli</b><p class="sm muted" style="margin:4px 0 8px">Sınıfa katılmak için velinin onay vermesi gerekiyor. Velinden <b>Veli</b> bölümünde bir şifre kurmasını iste, sonra buraya birlikte dönün.</p><button class="btn ghost" data-act="sinif-veliye">Veli bölümüne git</button></div>`}</div>`;
+    const siniflar = u.map(x => { const od = L.filter(o => o.sinif_ad === x.sinif_ad && o.ogretmen === x.ogretmen);
+      return `<div class="sinif-blok"><div class="sm"><b>🏫 ${esc(x.sinif_ad)}</b> · ${esc(x.ogretmen)}</div>${od.length ? od.map(o => odevSatir(o)).join('') : '<p class="sm muted" style="margin:6px 0">Şimdilik ödev yok. Öğretmenin ödev verince burada görünür.</p>'}</div>`; }).join('');
+    return `<div class="scrim" data-act="close-modal"></div><div class="modal sinif-modal"><div class="row" style="align-items:center"><h2 class="grow" style="margin:0">🏫 ${u.length ? 'Sınıfım' : 'Sınıfa gir'}</h2><button class="btn ghost small" data-act="close-modal" aria-label="Kapat">✕</button></div>
+      ${u.length ? siniflar : '<p class="muted" style="margin:8px 0 0">Öğretmenin Matematik Yolu kullanıyorsa sana 6 harfli bir sınıf kodu verir. Kodu girersen öğretmenin verdiği ödevler burada ve haritada görünür.</p>'}${form}</div>`;
   }
   // Sunucuda sınıf fonksiyonları kurulu mu? (kurulu değilse kart görünmez; yan etkisiz yoklama)
   let sinifKurulu = null;
@@ -1506,7 +1556,7 @@
     const liste = u.map(x => `<div class="row" style="gap:8px;align-items:center;margin:6px 0"><span class="grow sm">🏫 <b>${esc(x.sinif_ad)}</b> · ${esc(x.ogretmen)}</span><button class="btn ghost small" data-act="sinif-ayril" data-v="${esc(x.sinif)}">Ayrıl</button></div>`).join('');
     const form = `<div class="field"><label for="f-sinif-kod">Öğretmenin verdiği sınıf kodu</label><input id="f-sinif-kod" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8" placeholder="ÖR. K7M2QX" value="${esc(A.sinifTaslak ? A.sinifTaslak.kod : '')}"></div>
       <div class="field"><label for="f-sinif-ad">Öğretmenin göreceği ad</label><input id="f-sinif-ad" autocomplete="off" maxlength="30" value="${esc(A.sinifTaslak ? A.sinifTaslak.ad : (p.name || ''))}"></div>
-      <details class="aile-detay"><summary class="sm"><b>Öğretmen neyi görür?</b></summary><p class="sm muted" style="margin:6px 0 0">Yazdığınız ad, konulara göre ustalık, bu haftaki çalışma süresi ve XP, ilk denemede doğruluk, sık düştüğü kavram yanılgıları ve ön bilgi eksikleri. Soruların metni, verdiği cevaplar, veli bilgileriniz ve aile kodunuz gitmez. Sınıftan ayrıldığınızda ya da öğretmen sınıfı sildiğinde kayıt silinir; 13 ay kullanılmayan kayıt kendiliğinden silinir. Ayrıntılar <a href="gizlilik/" target="_blank" rel="noopener">gizlilik politikasında</a>.</p></details>
+      <details class="aile-detay"><summary class="sm"><b>Öğretmen neyi görür?</b></summary><p class="sm muted" style="margin:6px 0 0">Yazdığınız ad, konulara göre ustalık, bu haftaki çalışma süresi ve XP, ilk denemede doğruluk, öğretmenin verdiği ödevlerde çözülen soru sayısı, sık düştüğü kavram yanılgıları ve ön bilgi eksikleri. Soruların metni, verdiği cevaplar, veli bilgileriniz ve aile kodunuz gitmez. Sınıftan ayrıldığınızda ya da öğretmen sınıfı sildiğinde kayıt silinir; 13 ay kullanılmayan kayıt kendiliğinden silinir. Ayrıntılar <a href="gizlilik/" target="_blank" rel="noopener">gizlilik politikasında</a>.</p></details>
       <label class="aile-onay"><input type="checkbox" id="f-sinif-onay"> <span class="sm">Velisi olarak, çocuğumun adının ve öğrenme özetinin bu sınıfın öğretmeniyle paylaşılmasına onay veriyorum.</span></label>
       <button class="btn grow" style="margin-top:8px" data-act="sinif-katil">Sınıfa katıl</button>`;
     return `<div class="card" style="margin-top:12px"><b>🏫 Öğretmenin sınıfı</b>
@@ -2509,7 +2559,10 @@
         break; }
       case 'eposta-yenile': epostaBak(); toast('Bakılıyor…'); setTimeout(() => { const e = A.st.eposta; if (e && e.durum === 'onayli') { toast('✓ Onaylandı! Raporlar her pazar gelecek.'); epostaRaporYukle(true); } else if (e && e.durum === 'bekliyor') toast('Henüz onaylanmamış. E-postadaki bağlantıya dokunun.'); }, 1800); break;
       case 'eposta-degis': A.epostaDegis = true; render(); break;
-      case 'sinif-ekle': A.sinifEkle = true; render(); break;
+      case 'sinif-ekle': A.sinifEkle = true; if (A.modal && A.modal.includes('sinif-modal')) A.modal = sinifModal(); render(); break;
+      case 'sinif-ac': A.sinifEkle = false; A.modal = sinifModal(); sfx.tap(); render(); sinifUyelikBak(); break;
+      case 'sinif-veliye': A.modal = null; A.tab = 'veli'; render(); window.scrollTo(0, 0); break;
+      case 'odev-calis': { const o = sinifOdevler().find(x => x.id === v); if (!o) break; startSession('lesson', odevKonu(o)); break; }
       case 'sinif-katil': {
         const kod = (document.getElementById('f-sinif-kod') || {}).value || '', ad = ((document.getElementById('f-sinif-ad') || {}).value || '').trim(), onay = document.getElementById('f-sinif-onay') && document.getElementById('f-sinif-onay').checked;
         A.sinifTaslak = { kod, ad };
@@ -2517,11 +2570,15 @@
         if (k.length !== 6) { toast('Sınıf kodu 6 harf ve rakamdan oluşur.'); break; }
         if (!ad) { toast('Öğretmenin göreceği adı yazın.'); break; }
         if (!onay) { toast('Katılmak için onay kutusunu işaretleyin.'); break; }
+        if (v === 'harita') { const V = A.st.veli || {}, simdi = Date.now(), pin = ((document.getElementById('f-sinif-pin') || {}).value || '').trim();
+          if (A.veliKilit && simdi < A.veliKilit) { toast(`Çok fazla deneme. ${Math.ceil((A.veliKilit - simdi) / 1000)} sn sonra tekrar deneyin.`); break; }
+          if (!V.pin || pinOzet(V.tuz, pin) !== V.pin) { A.veliHata = (A.veliHata || 0) + 1; if (A.veliHata >= 5) { A.veliHata = 0; A.veliKilit = simdi + 60000; toast('5 yanlış deneme: 1 dakika bekleyin.'); } else toast('Veli şifresi yanlış.'); const f = document.getElementById('f-sinif-pin'); if (f) f.value = ''; break; }
+          A.veliHata = 0; }
         const s = sinifKimlik();
         rpc('sinif_katil', { p_kod: k, p_cihaz: s.cihaz, p_gizli: s.gizli, p_ad: ad, p_riza: SINIF_RIZA }).then(r => {
           if (r && r.ok) {
             s.uyelik = (s.uyelik || []).filter(x => x.sinif !== r.sinif).concat([{ sinif: String(r.sinif), sinif_ad: String(r.sinif_ad || '').slice(0, 40), ogretmen: String(r.ogretmen || '').slice(0, 60) }]);
-            A.sinifTaslak = null; A.sinifEkle = false; E.save(A.st); render(); toast('✓ Sınıfa katıldınız: ' + String(r.sinif_ad || '')); sinifOzetGonder(true); return;
+            A.sinifTaslak = null; A.sinifEkle = false; if (A.modal && v === 'harita') A.modal = sinifModal(); E.save(A.st); render(); toast('✓ Sınıfa katıldın: ' + String(r.sinif_ad || '')); sinifOzetGonder(true); setTimeout(sinifUyelikBak, 800); return;
           }
           const H = { kod: 'Bu kodla bir sınıf bulunamadı. Öğretmeninize kodu yeniden sorun.', dolu: 'Bu sınıf dolu (en çok 60 öğrenci).', cok: 'Bir çocuk en çok 5 sınıfa katılabilir.', sinir: 'Bugün çok fazla deneme yapıldı. Yarın yeniden deneyin.', ad: 'Adı yazın.' };
           toast(H[r && r.hata] || 'Şu an katılınamadı. Biraz sonra tekrar deneyin.');

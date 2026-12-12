@@ -5,11 +5,14 @@ from playwright.async_api import async_playwright
 import sys; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); from yerel import adres
 APP = adres(); PANEL = APP.replace('/index.html', '/sinif/')
 HATA = []
+KAYDET4 = "(()=>{const A=window.MY_APP,E=window.MY_E;for(let i=0;i<4;i++){const q=E.makeQ(A.ses.skill,1);E.record(A.st,A.ses,q,{ok:i<3},4000,false);}E.save(A.st);A.ses=null;})()"
+KAYDET6 = "(()=>{const A=window.MY_APP,E=window.MY_E;const s=E.newSession(A.st,'lesson','f_tur');for(let i=0;i<6;i++){E.record(A.st,s,E.makeQ('f_tur',1),{ok:true},3000,false);}window.MY_APP_RENDER();})()"
+OZET_GONDER = "(()=>{const st=window.MY_APP.st;return fetch(window.MY_CONFIG.supabaseUrl+'/rest/v1/rpc/sinif_ozet_gonder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_cihaz:st.sinif.cihaz,p_gizli:st.sinif.gizli,p_ozet:window.MY_E.sinifOzet(st)})}).then(r=>r.json())})()"
 def ok(c, m):
     print(('✓ ' if c else 'HATA: ') + m)
     if not c: HATA.append(m)
 
-S = {'ogr': {}, 'oturum': {}, 'sinif': {}, 'uye': {}, 'cagri': [], 'n': 0}
+S = {'ogr': {}, 'oturum': {}, 'sinif': {}, 'uye': {}, 'odev': {}, 'cagri': [], 'n': 0}
 def yeni_id():
     S['n'] += 1; return '00000000-0000-0000-0000-%012d' % S['n']
 def kim(b): return S['oturum'].get(b)
@@ -49,7 +52,8 @@ def rpc(fn, g):
         if not oid: return {'ok': False, 'hata': 'oturum'}
         ad = [o['ad'] for o in S['ogr'].values() if o['id'] == oid][0]
         return {'ok': True, 'ad': ad, 'siniflar': [dict(id=s['id'], ad=s['ad'], kod=s['kod'], olusturma=s['olusturma'],
-            uyeler=[dict(id=u['id'], ad=u['ad'], katilma='2026-12-08T10:00:00Z', guncel=u['guncel'], ozet=u['ozet']) for u in S['uye'].values() if u['sinif'] == s['id']])
+            uyeler=[dict(id=u['id'], ad=u['ad'], katilma='2026-12-08T10:00:00Z', guncel=u['guncel'], ozet=u['ozet']) for u in S['uye'].values() if u['sinif'] == s['id']],
+            odevler=[o for o in S['odev'].values() if o['sinif'] == s['id']])
             for s in S['sinif'].values() if s['ogr'] == oid]}
     if fn == 'sinif_katil':
         if not re.fullmatch(r'sinif-v\d{1,3}', g.get('p_riza') or ''): return {'ok': False, 'hata': 'riza'}
@@ -74,7 +78,21 @@ def rpc(fn, g):
         for k in [k for k, u in S['uye'].items() if u['cihaz'] == g['p_cihaz'] and u['gizli'] == g['p_gizli'] and (g.get('p_sinif') in (None, u['sinif']))]: del S['uye'][k]
         return {'ok': True}
     if fn == 'sinif_uyeliklerim':
-        return {'ok': True, 'uyelikler': [dict(sinif=u['sinif'], sinif_ad=S['sinif'][u['sinif']]['ad'], ogretmen='x') for u in S['uye'].values() if u['cihaz'] == g['p_cihaz'] and u['gizli'] == g['p_gizli']]}
+        return {'ok': True, 'uyelikler': [dict(sinif=u['sinif'], sinif_ad=S['sinif'][u['sinif']]['ad'], ogretmen='Ayşe Öğretmen', odevler=[o for o in S['odev'].values() if o['sinif'] == u['sinif']]) for u in S['uye'].values() if u['cihaz'] == g['p_cihaz'] and u['gizli'] == g['p_gizli']]}
+    if fn == 'odev_ver':
+        oid = kim(g.get('p_belirtec')); sn = S['sinif'].get(g.get('p_sinif'))
+        if not oid: return {'ok': False, 'hata': 'oturum'}
+        if not sn or sn['ogr'] != oid: return {'ok': False, 'hata': 'sinif'}
+        bec = g.get('p_beceriler') or []
+        if not (1 <= len(bec) <= 12) or not all(re.fullmatch(r'[a-z0-9_]{2,30}', x or '') for x in bec): return {'ok': False, 'hata': 'beceri'}
+        if not (5 <= (g.get('p_hedef') or 0) <= 200): return {'ok': False, 'hata': 'hedef'}
+        oid2 = '0000aaaa-0000-4000-8000-%012d' % (len(S['odev']) + 1)
+        S['odev'][oid2] = dict(id=oid2, sinif=sn['id'], baslik=(g.get('p_baslik') or '')[:60], beceriler=bec, hedef=g['p_hedef'], son=g.get('p_son'), olusturma='2026-12-12T10:00:00Z')
+        return {'ok': True}
+    if fn == 'odev_kaldir':
+        oid = kim(g.get('p_belirtec')); o = S['odev'].get(g.get('p_odev'))
+        if oid and o and S['sinif'][o['sinif']]['ogr'] == oid: del S['odev'][o['id']]
+        return {'ok': True}
     return None
 
 async def yol(route):
@@ -137,7 +155,7 @@ async def main():
         if oz is None:  # ders bitmediyse doğrudan motor özetini dene
             oz = await pg.evaluate("window.MY_E.sinifOzet(window.MY_APP.st)")
             print('  (not: ders sonu tetiklenmedi, özet motordan alındı)')
-        ok(isinstance(oz, dict) and oz.get('v') == 1, 'Özet geldi (v=1)')
+        ok(isinstance(oz, dict) and oz.get('v') == 2, 'Özet geldi (v=2)')
         dz = json.dumps(oz, ensure_ascii=False)
         ok('Ela' not in dz and '4826' not in dz and 'gizli' not in dz, 'Özette ad, şifre, kimlik yok')
         ok(len(dz.encode()) < 6000, 'Özet 6 KB altında (%d bayt)' % len(dz.encode()))
@@ -165,6 +183,58 @@ async def main():
         # Bulut yedeğine sınıf kimliği girmez
         kaynak = (pathlib.Path(__file__).resolve().parent.parent / 'src' / 'app.js').read_text()
         ok('delete c.sinif' in kaynak and 'yerel.sinif' in kaynak, 'Bulut yedeğine sınıf kimliği girmez, geri yüklemede bu telefonunki korunur')
+
+        # 4b) Öğrenci haritadaki «Sınıfa gir» düğmesinden katılır (veli şifresiyle), öğretmen ödev verir
+        await pg.evaluate("(()=>{const A=window.MY_APP;A.view='home';A.tab='yol';A.veliAcik=false;A.modal=null;window.MY_APP_RENDER();})()"); await pg.wait_for_timeout(400)
+        btn = await pg.query_selector('.sinif-git')
+        ok(btn is not None and 'Sınıfa gir' in await btn.inner_text(), 'Haritada «Sınıfa gir» düğmesi var')
+        await btn.click(); await pg.wait_for_timeout(300)
+        ok(await pg.query_selector('.sinif-modal #f-sinif-kod') is not None and await pg.query_selector('#f-sinif-pin') is not None, 'Pencere: kod, ad ve veli şifresi')
+        await pg.fill('#f-sinif-kod', kod); await pg.check('#f-sinif-onay'); await pg.fill('#f-sinif-pin', '1111'); await pg.click('[data-act=sinif-katil][data-v=harita]'); await pg.wait_for_timeout(500)
+        ok(not S['uye'], 'Yanlış veli şifresiyle katılım yok')
+        await pg.fill('#f-sinif-pin', '4826'); await pg.click('[data-act=sinif-katil][data-v=harita]'); await pg.wait_for_timeout(1500)
+        ok(len(S['uye']) == 1 and list(S['uye'].values())[0]['ad'] == 'Ela', 'Doğru veli şifresiyle haritadan katıldı')
+        ok('Şimdilik ödev yok' in await pg.inner_text('.sinif-modal'), 'Pencere: sınıf görünüyor, ödev yok')
+        # Öğretmen ödev verir
+        await t.reload(); await t.wait_for_timeout(800)
+        await t.click('[data-e=odev-yeni]'); await t.wait_for_timeout(200)
+        temalar = await t.eval_on_selector_all('#ot option', 'o=>o.map(x=>x.textContent)')
+        ki = [i for i, x in enumerate(temalar) if 'Kesir' in x][0]
+        await t.select_option('#ot', str(ki)); await t.wait_for_timeout(100)
+        ok(await t.input_value('#ob') != '' and len(await t.query_selector_all('#ok input:checked')) >= 3, 'Ünite seçilince konular ve ad dolar')
+        await t.select_option('#oh', '10'); await t.click('#fo button[type=submit]'); await t.wait_for_timeout(800)
+        ok(len(S['odev']) == 1, 'Ödev verildi')
+        od = list(S['odev'].values())[0] if S['odev'] else {}
+        ok('henüz açmadı' in await t.inner_text('body'), 'Panel: öğrenci ödevi henüz açmadı')
+        # Uygulama ödevi alır
+        await pg.evaluate("(()=>{const A=window.MY_APP;A.modal=null;A.view='home';A.tab='yol';window.MY_APP_RENDER();})()")
+        await pg.click('.sinif-git'); await pg.wait_for_timeout(1200)
+        await pg.evaluate("(()=>{const A=window.MY_APP;A.modal=null;window.MY_APP_RENDER();})()"); await pg.wait_for_timeout(300)
+        kart = await pg.query_selector('.odev-kart')
+        ok(kart is not None and '0 / 10' in await kart.inner_text(), 'Haritada ödev kartı (0/10)')
+        ok('1' in await pg.inner_text('.sinif-git'), 'Düğmede bekleyen ödev sayısı')
+        await pg.screenshot(path='/tmp/claude-0/shots/sinif_harita.png')
+        await pg.click('.odev-kart [data-act=odev-calis]'); await pg.wait_for_timeout(1500)
+        sk = await pg.evaluate("window.MY_APP.ses && window.MY_APP.ses.skill")
+        ok(sk in od.get('beceriler', []), 'Çalış: ödevdeki konudan ders başladı (%s)' % sk)
+        await pg.evaluate(KAYDET4)
+        il = await pg.evaluate("JSON.stringify(window.MY_E.odevIlerleme(window.MY_APP.st))")
+        ok('[4,3]' in il, 'Ödev sayacı: 4 soru, 3 ilk denemede (%s)' % il)
+        await pg.evaluate("(()=>{const A=window.MY_APP;A.view='home';A.tab='yol';window.MY_APP_RENDER();})()"); await pg.wait_for_timeout(300)
+        ok('4 / 10' in await pg.inner_text('.odev-kart'), 'Kart ilerlemeyi gösteriyor (4/10)')
+        await pg.evaluate(KAYDET6); await pg.wait_for_timeout(300)
+        ok('Tamamlandı' in await pg.inner_text('.odev-kart'), 'Hedefe ulaşınca «Tamamlandı»')
+        await pg.evaluate(OZET_GONDER); await pg.wait_for_timeout(800)
+        await t.reload(); await t.wait_for_timeout(1000)
+        tx = await t.inner_text('body')
+        ok('✓ tamam' in tx and '1/1 tamamladı' in tx, 'Panel: öğrenci ödevi tamamladı görünüyor')
+        await t.screenshot(path='/tmp/claude-0/shots/sinif_odev.png', full_page=True)
+        t.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await t.click('[data-e=odev-kaldir]'); await t.wait_for_timeout(800)
+        ok(not S['odev'], 'Öğretmen ödevi kaldırdı')
+        await pg.evaluate("(()=>{const A=window.MY_APP;A.modal=null;window.MY_APP_RENDER();})()"); await pg.click('.sinif-git'); await pg.wait_for_timeout(1200)
+        await pg.evaluate("(()=>{const A=window.MY_APP;A.modal=null;window.MY_APP_RENDER();})()"); await pg.wait_for_timeout(300)
+        ok(await pg.query_selector('.odev-kart') is None, 'Kaldırılan ödev uygulamadan da kalktı')
 
         # 5) Öğretmen çıkış → oturum gider; yanlış şifre
         await t.click('[data-e=cikis]'); await t.wait_for_timeout(300)

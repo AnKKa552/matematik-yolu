@@ -229,6 +229,9 @@
     // anlatım biçimi ödülü: kart sonrası ilk 3 soru
     if (ses.format && ses.postCard.length < 3 && !q.rescue) { ses.postCard.push(res.ok ? 1 : 0); if (ses.postCard.length === 3) E.rewardFormat(st, ses.format, ses.postCard.reduce((a, b) => a + b, 0) >= 2 ? 1 : 0); }
     // oturum
+    // Öğretmen ödevi (12.12.2026): ödevdeki konularda çözülen soru ve ilk denemede doğru sayısı (sınıf özetinde "od")
+    if (st.sinif && st.sinif.uyelik && !['placement', 'olcme'].includes(ses.mode)) st.sinif.uyelik.forEach(u => (u.odevler || []).forEach(o => {
+      if (!(o.beceriler || []).includes(q.skill)) return; const P = st.sinif.ilerleme || (st.sinif.ilerleme = {}), a = P[o.id] || (P[o.id] = [0, 0]); a[0]++; if (kanit === 'ilk') a[1]++; }));
     ses.answered.push({ kanit, skill: q.skill, ok: res.ok, mis: res.mis, ms, rescue: !!q.rescue, level: q.level, type: q.type, hint: !!hinted, partial: !!res.partial });
     let gain = 0;
     if (res.ok && res.partial) { ses.correct++; gain = 5; }
@@ -461,6 +464,9 @@
   /* Öğretmen paneline giden özet (08.12.2026, §3.17). Yalnız sayılar ve kimlikler: soru metni, cevaplar, veli bilgisi yok.
      b: çalışılan konu → [ustalık %, cevap sayısı]; y: farklı sorularda tekrarlayan yanılgılar [id, kez]; o: bir kez görülenler;
      d: düzeltilenler; t: ön bilgi eksikleri [konu, temel]; p: problem çözme aşamaları {aşama: [%, n]}. Sunucu en çok 6 KB kabul eder. */
+  // Öğretmen ödevleri: {ödev kimliği: [çözülen soru, ilk denemede doğru]} (yalnız şu an geçerli ödevler)
+  E.odevIlerleme = (st) => { const P = (st.sinif && st.sinif.ilerleme) || {}, o = {};
+    ((st.sinif && st.sinif.uyelik) || []).forEach(u => (u.odevler || []).forEach(d => { o[d.id] = P[d.id] || [0, 0]; })); return o; };
   E.sinifOzet = (st, now = Date.now()) => {
     const fp = E.fingerprint(st), wk = now - 7 * DAY, ses = st.sessions.filter(s => s.at >= wk);
     const b = {}; SKILLS.forEach(s => { const k = st.skills[s.id]; if (k && k.n > 0) b[s.id] = [Math.round(E.eff(k) * 100), k.n]; });
@@ -468,13 +474,14 @@
     const p = {}; fp.problem.asamalar.forEach(a => { if (a.n) p[a.k] = [Math.round(a.acc * 100), a.n]; });
     const son = st.sessions.reduce((m, s) => Math.max(m, s.at || 0), 0);
     return {
-      v: 1, xp: ses.reduce((a, s) => a + s.xp, 0), dk: Math.round(ses.reduce((a, s) => a + s.ms, 0) / 60000), gun: new Set(ses.map(s => today(s.at))).size,
+      v: 2, xp: ses.reduce((a, s) => a + s.xp, 0), dk: Math.round(ses.reduce((a, s) => a + s.ms, 0) / 60000), gun: new Set(ses.map(s => today(s.at))).size,
       ders: ses.length, seri: st.streak || 0, son: son ? today(son) : null, toplamXp: st.xp || 0,
       k: kn ? [K.ilk, K.ipucu, K.cozum] : null, b,
       y: fp.misList.filter(m => m.active && m.kesin).slice(0, 6).map(m => [m.id, m.n - m.fixed]),
       o: fp.misList.filter(m => m.active && !m.kesin).slice(0, 4).map(m => m.id),
       d: fp.misList.filter(m => !m.active && m.n > 0).slice(0, 4).map(m => m.id),
-      t: E.temelEksikler(st, now).slice(0, 3).map(x => [x.sk, x.pre]), p
+      t: E.temelEksikler(st, now).slice(0, 3).map(x => [x.sk, x.pre]), p,
+      od: E.odevIlerleme(st)
     };
   };
   E.parentReport = (st) => {

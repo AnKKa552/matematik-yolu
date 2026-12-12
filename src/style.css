@@ -1576,3 +1576,22 @@ button.card:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 
 .skor-pi{position:absolute;right:-82px;bottom:-30px;animation:float 2.6s ease-in-out infinite}
 @media (max-width:380px){.skor-pi{right:-62px}.skor-pi .mascot{width:78px!important}}
 @media (prefers-reduced-motion: reduce){.skor-pi{animation:none}}
+/* Öğretmen ödevi ve «Sınıfım» düğmesi (12.12.2026) */
+.sinif-git{position:fixed;z-index:9;left:max(14px,calc(50% - 226px));bottom:calc(100px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 16px 8px 10px;border-radius:26px;border:3px solid #fff;background:#2F6BFF;color:#fff;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 5px 0 #1D46B8,0 10px 18px rgba(20,20,60,.3)}
+.sinif-git:active{transform:translateY(4px);box-shadow:0 1px 0 #1D46B8}
+.sinif-git .sg-ic{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:17px;line-height:1}
+.sinif-git .sg-say{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#FF4D5E;color:#fff;font-size:13px;display:grid;place-items:center}
+.odev-kart{border-color:#2F6BFF}
+.odev{padding:10px 0;border-top:2px dashed var(--line)}
+.odev:first-of-type{border-top:0}
+.od-ust{display:flex;align-items:center;gap:10px}
+.od-ic{font-size:26px;line-height:1}
+.od-konu{color:var(--muted);margin:4px 0 0}
+.od-bar{height:12px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.od-bar>i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#2F6BFF,#16B2E8)}
+.odev.bitti .od-bar>i{background:linear-gradient(90deg,#19A85B,#5BD68D)}
+.od-say{font-weight:800;color:var(--muted)}
+.sinif-modal{max-height:calc(88 * var(--vh1,1vh));overflow-y:auto}
+.sinif-blok{margin-top:12px;padding:12px;border:2px solid var(--line);border-radius:16px}
+.veli-onay-kutu{margin-top:10px;padding:12px;border-radius:16px;background:var(--warm-bg,#FFF6E0);border:2px solid #F3C94C}
+.sinif-kod-giris{font:900 24px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.25em;text-transform:uppercase;text-align:center}
