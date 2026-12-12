@@ -1591,6 +1591,8 @@ button.card:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 
 .od-bar>i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#2F6BFF,#16B2E8)}
 .odev.bitti .od-bar>i{background:linear-gradient(90deg,#19A85B,#5BD68D)}
 .od-say{font-weight:800;color:var(--muted)}
+.odev.bitti .od-say{color:var(--ok-ink)}
+.od-fazla{margin-top:4px;color:var(--text);font-weight:700}
 .sinif-modal{max-height:calc(88 * var(--vh1,1vh));overflow-y:auto}
 .sinif-blok{margin-top:12px;padding:12px;border:2px solid var(--line);border-radius:16px}
 .veli-onay-kutu{margin-top:10px;padding:12px;border-radius:16px;background:var(--warm-bg,#FFF6E0);border:2px solid #F3C94C}

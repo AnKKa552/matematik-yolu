@@ -242,7 +242,7 @@ select:focus{outline:3px solid var(--ana)}
         var oz = u.ozet || {}, a = oz.od && oz.od[o.id], n = a ? a[0] : null, ilk = a && a[0] >= 3 ? Math.round(100 * a[1] / a[0]) : null;
         var ust = 0, k = 0; (o.beceriler || []).forEach(function (id) { var x = oz.b && oz.b[id]; if (x) { ust += x[0]; k++; } });
         var yz = n == null ? 0 : Math.min(100, Math.round(100 * n / o.hedef));
-        var durum = n == null ? '<span class="not">henüz açmadı</span>' : n >= o.hedef ? '<b style="color:var(--ok)">✓ tamam</b>' : n === 0 ? '<span class="not">başlamadı</span>' : '<span class="not">sürüyor</span>';
+        var durum = n == null ? '<span class="not">henüz açmadı</span>' : n >= o.hedef ? '<b style="color:var(--ok)">✓ tamam</b>' + (n > o.hedef ? ' <span class="etk">+' + (n - o.hedef) + ' fazladan</span>' : '') : n === 0 ? '<span class="not">başlamadı</span>' : '<span class="not">sürüyor</span>';
         var acik = D.odevOgr === o.id + '|' + u.id;
         return '<tr class="tik' + (acik ? ' secili' : '') + '" data-e="odev-ogr" data-v="' + esc(o.id + '|' + u.id) + '"><td class="ad"><b>' + esc(u.ad) + '</b> <span class="not">' + (acik ? '▲' : '▼ ayrıntı') + '</span></td><td data-l="Çözülen" style="min-width:150px"><span class="cubuk" style="width:' + Math.max(4, Math.round(yz * 0.9)) + 'px;' + (n != null && n >= o.hedef ? 'background:var(--ok)' : '') + '"></span> ' + (n == null ? '–' : n) + ' / ' + o.hedef + '</td>' +
           '<td class="s" data-l="İlk denemede">' + yuzde(ilk) + '</td><td class="s" data-l="Konu ustalığı"><span class="isi ' + isiSinif(k ? Math.round(ust / k) : null) + '">' + (k ? Math.round(ust / k) : '–') + '</span></td><td data-l="Durum">' + durum + '</td></tr>' +
