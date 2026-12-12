@@ -67,6 +67,14 @@ details summary{cursor:pointer;font-weight:700;color:var(--ana)}
   .tablo.kartli td.ad{font-size:1.05rem;justify-content:flex-start}
   .tablo.kartli td.ad::before,.tablo.kartli td.ok::before{content:none}
   .tablo.kartli td.ok{display:none}
+  .tablo.kartli tr.det{padding:4px 10px;margin-top:-8px;border-top:0;border-radius:0 0 14px 14px}
+  .tablo.kartli tr.det td{display:block;text-align:left}
+  .tablo.kartli tr.det td::before{content:none}
+  .tablo.kartli tr.det .detay table{display:table;width:100%}
+  .tablo.kartli tr.det .detay tr,.tablo.kartli tr.det .detay tr:first-child{display:table-row;border:0;padding:0;margin:0;background:none;border-radius:0}
+  .tablo.kartli tr.det .detay td,.tablo.kartli tr.det .detay th{display:table-cell;padding:5px 4px;text-align:left;border-bottom:1px solid var(--cizgi)}
+  .tablo.kartli tr.det .detay td::before{content:none}
+  .tablo.kartli tr.det .detay .s{text-align:right}
   .ogrt tr{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px 8px}
   .ogrt td.ad,.ogrt td:not(.tm){grid-column:1/-1}
   .ogrt tr:first-child{display:none!important}
@@ -75,6 +83,12 @@ details summary{cursor:pointer;font-weight:700;color:var(--ana)}
 }
 
 .odev-blok{border-top:2px solid var(--cizgi);margin-top:14px;padding-top:12px}
+.sinif-ozet{background:var(--bg);border-radius:12px;padding:10px 12px;margin:10px 0}
+.sinif-ozet h3,.detay h3{font-size:.95rem;margin:10px 0 6px}
+.detay{padding:4px 2px 8px}
+.zor{margin:4px 0;padding-left:20px}.zor li{margin:6px 0}
+tr.secili td{background:var(--bg)}
+tr.det td{padding:6px 8px 12px}
 .konular{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px}
 .kutu{display:flex;align-items:center;gap:8px;font-weight:600;margin:0;min-height:36px}
 .kutu input{width:20px;height:20px}
@@ -229,17 +243,48 @@ select:focus{outline:3px solid var(--ana)}
         var ust = 0, k = 0; (o.beceriler || []).forEach(function (id) { var x = oz.b && oz.b[id]; if (x) { ust += x[0]; k++; } });
         var yz = n == null ? 0 : Math.min(100, Math.round(100 * n / o.hedef));
         var durum = n == null ? '<span class="not">henüz açmadı</span>' : n >= o.hedef ? '<b style="color:var(--ok)">✓ tamam</b>' : n === 0 ? '<span class="not">başlamadı</span>' : '<span class="not">sürüyor</span>';
-        return '<tr><td class="ad"><b>' + esc(u.ad) + '</b></td><td data-l="Çözülen" style="min-width:150px"><span class="cubuk" style="width:' + Math.max(4, Math.round(yz * 0.9)) + 'px;' + (n != null && n >= o.hedef ? 'background:var(--ok)' : '') + '"></span> ' + (n == null ? '–' : n) + ' / ' + o.hedef + '</td>' +
-          '<td class="s" data-l="İlk denemede">' + yuzde(ilk) + '</td><td class="s" data-l="Konu ustalığı"><span class="isi ' + isiSinif(k ? Math.round(ust / k) : null) + '">' + (k ? Math.round(ust / k) : '–') + '</span></td><td data-l="Durum">' + durum + '</td></tr>';
+        var acik = D.odevOgr === o.id + '|' + u.id;
+        return '<tr class="tik' + (acik ? ' secili' : '') + '" data-e="odev-ogr" data-v="' + esc(o.id + '|' + u.id) + '"><td class="ad"><b>' + esc(u.ad) + '</b> <span class="not">' + (acik ? '▲' : '▼ ayrıntı') + '</span></td><td data-l="Çözülen" style="min-width:150px"><span class="cubuk" style="width:' + Math.max(4, Math.round(yz * 0.9)) + 'px;' + (n != null && n >= o.hedef ? 'background:var(--ok)' : '') + '"></span> ' + (n == null ? '–' : n) + ' / ' + o.hedef + '</td>' +
+          '<td class="s" data-l="İlk denemede">' + yuzde(ilk) + '</td><td class="s" data-l="Konu ustalığı"><span class="isi ' + isiSinif(k ? Math.round(ust / k) : null) + '">' + (k ? Math.round(ust / k) : '–') + '</span></td><td data-l="Durum">' + durum + '</td></tr>' +
+          (acik ? '<tr class="det"><td colspan="5">' + odevOgrDetay(o, u) + '</td></tr>' : '');
       }).join('');
       var tamam = U.filter(function (u) { var a = u.ozet && u.ozet.od && u.ozet.od[o.id]; return a && a[0] >= o.hedef; }).length;
       return '<div class="odev-blok"><div class="satir"><div style="flex:1"><b>' + esc(o.baslik) + '</b> <span class="etk">' + esc(sonTarih(o.son)) + '</span> <span class="etk">' + tamam + '/' + U.length + ' tamamladı</span>' +
         '<div class="not">' + (o.beceriler || []).map(function (id) { return esc(becAd(id)); }).join(' · ') + ' · hedef ' + o.hedef + ' soru · verildi ' + tarih(o.olusturma) + '</div></div>' +
         '<button class="tehlike" data-e="odev-kaldir" data-v="' + esc(o.id) + '">Kaldır</button></div>' +
-        (U.length ? '<div class="tablo kartli"><table><tr><th>Öğrenci</th><th>Çözülen</th><th class="s">İlk denemede</th><th class="s">Konu ustalığı</th><th>Durum</th></tr>' + sat + '</table></div>' : '<p class="bos">Sınıfta henüz öğrenci yok.</p>') + '</div>';
+        (U.length ? odevSinifOzet(o, U) + '<div class="tablo kartli"><table><tr><th>Öğrenci</th><th>Çözülen</th><th class="s">İlk denemede</th><th class="s">Konu ustalığı</th><th>Durum</th></tr>' + sat + '</table></div>' : '<p class="bos">Sınıfta henüz öğrenci yok.</p>') + '</div>';
     }).join('');
     return '<div class="kart"><div class="satir"><h2 style="flex:1;margin:0">📝 Ödevler</h2><button data-e="odev-yeni">+ Ödev ver</button></div>' + form +
       (O.length ? liste : '<p class="bos" style="margin-top:10px">Henüz ödev yok. «Ödev ver» ile bir ünite seçin; öğrencilerin kaç soru çözdüğünü ve ne kadar doğru yaptığını burada görürsünüz.</p>') + '</div>';
+  }
+  var sure = function (sn) { sn = Math.round(sn || 0); return sn < 60 ? sn + ' sn' : Math.floor(sn / 60) + ' dk ' + (sn % 60 ? (sn % 60) + ' sn' : ''); };
+  function odevOgrDetay(o, u) {
+    var oz = u.ozet || {}, a = oz.od && oz.od[o.id], d = oz.oa && oz.oa[o.id];
+    if (!a) return '<p class="bos">Öğrenci ödevi henüz açmadı.</p>';
+    if (!d) return '<p class="bos">Bu öğrencinin ödev ayrıntısı yok. Ayrıntı için velinin uygulamada <b>Veli</b> bölümünden onayı güncellemesi gerekir (öğretmenin sınıfı kartı) ya da öğrencinin uygulaması henüz güncellenmemiş olabilir.</p>';
+    var B = d.b || {}, ids = Object.keys(B), top = ids.reduce(function (t, k) { return t + B[k][0]; }, 0);
+    var konu = ids.length ? '<h3>Konulara göre</h3><p class="not">İlk: ilk denemede doğru · İpucu: ipucuyla doğru · Çözüm: çözümü gördü</p><div class="tablo"><table><tr><th>Konu</th><th class="s">Soru</th><th class="s">İlk</th><th class="s">İpucu</th><th class="s">Çözüm</th></tr>' + ids.map(function (k) { var x = B[k];
+      return '<tr><td>' + esc(becAd(k)) + '</td><td class="s">' + x[0] + '</td><td class="s">' + x[1] + '</td><td class="s">' + x[2] + '</td><td class="s">' + (x[3] ? '<b style="color:var(--bad)">' + x[3] + '</b>' : '0') + '</td></tr>'; }).join('') + '</table></div>' : '';
+    var yan = (d.y || []).length ? '<h3>Düştüğü yanılgılar</h3>' + d.y.map(function (y) { return '<span class="etk">' + esc(misAd(y[0])) + ' · ' + y[1] + ' kez</span>'; }).join('') : '<h3>Düştüğü yanılgılar</h3><p class="not">Ödev sırasında yanılgı görülmedi.</p>';
+    var zor = (d.z || []).length ? '<h3>Çözümünü gördüğü sorular</h3><ol class="zor">' + d.z.map(function (z) { return '<li>' + esc(z[0]) + (z[1] ? '<div class="not">Düştüğü yanılgı: ' + esc(misAd(z[1])) + '</div>' : '') + '</li>'; }).join('') + '</ol>' : '';
+    return '<div class="detay"><div class="satir"><span class="etk">Toplam süre: ' + esc(sure(d.ms)) + '</span>' + (top ? '<span class="etk">Soru başına: ' + esc(sure(d.ms / top)) + '</span>' : '') + '</div>' + konu + yan + zor + '</div>';
+  }
+  function odevSinifOzet(o, U) {
+    var say = { tamam: 0, suruyor: 0, baslamadi: 0, acmadi: 0 }, Y = {}, Kb = {}, destek = [];
+    U.forEach(function (u) {
+      var oz = u.ozet || {}, a = oz.od && oz.od[o.id], d = oz.oa && oz.oa[o.id];
+      if (!a) say.acmadi++; else if (a[0] >= o.hedef) say.tamam++; else if (a[0] === 0) say.baslamadi++; else say.suruyor++;
+      if (d) { (d.y || []).forEach(function (y) { Y[y[0]] = (Y[y[0]] || 0) + 1; }); Object.keys(d.b || {}).forEach(function (k) { var x = d.b[k], t = Kb[k] || (Kb[k] = [0, 0, 0]); t[0] += x[0]; t[1] += x[1]; t[2] += x[3]; }); }
+      if (a && a[0] >= 5 && (a[1] / a[0] < 0.6 || (d && (d.y || []).some(function (y) { return y[1] >= 3; })))) destek.push(u.ad);
+    });
+    var Ys = Object.keys(Y).sort(function (a, b) { return Y[b] - Y[a]; }).slice(0, 5);
+    var Ks = Object.keys(Kb);
+    return '<div class="sinif-ozet"><div class="satir"><span class="etk">✓ ' + say.tamam + ' tamamladı</span><span class="etk">' + say.suruyor + ' sürüyor</span><span class="etk">' + say.baslamadi + ' başlamadı</span><span class="etk">' + say.acmadi + ' henüz açmadı</span></div>' +
+      (Ks.length ? '<h3>Sınıfta konulara göre</h3><div class="tablo"><table><tr><th>Konu</th><th class="s">Soru</th><th class="s">İlk den.</th><th class="s">Çözüm</th></tr>' + Ks.map(function (k) { var t = Kb[k];
+        return '<tr><td>' + esc(becAd(k)) + '</td><td class="s">' + t[0] + '</td><td class="s"><span class="isi ' + isiSinif(t[0] ? Math.round(100 * t[1] / t[0]) : null) + '">' + (t[0] ? '%' + Math.round(100 * t[1] / t[0]) : '–') + '</span></td><td class="s">' + t[2] + '</td></tr>'; }).join('') + '</table></div>' : '') +
+      (Ys.length ? '<h3>Sınıfta sık görülen yanılgılar</h3>' + Ys.map(function (id) { return '<span class="etk">' + esc(misAd(id)) + ' · ' + Y[id] + ' öğrenci</span>'; }).join('') : '') +
+      (destek.length ? '<h3>Desteğe ihtiyacı olabilecekler</h3><p class="not">İlk denemede doğruluğu %60\'ın altında ya da aynı yanılgıya 3+ kez düşen öğrenciler.</p>' + destek.map(function (a) { return '<span class="etk">' + esc(a) + '</span>'; }).join('') : '') +
+      '<p class="not" style="margin-top:8px">Öğrencinin satırına dokunun: konu konu sonuç, düştüğü yanılgılar ve çözümünü gördüğü sorular.</p></div>';
   }
   function odevFormKur() {
     var f = document.getElementById('fo'); if (!f || f.dataset.kuruldu) return; f.dataset.kuruldu = '1';
@@ -322,6 +367,7 @@ select:focus{outline:3px solid var(--ana)}
     else if (e2 === 'yeni') { var k = document.getElementById('yenik'); k.hidden = false; document.getElementById('ya').focus(); }
     else if (e2 === 'ogr') { D.ogr = v; ciz(); window.scrollTo(0, 0); }
     else if (e2 === 'geri') { D.ogr = null; ciz(); }
+    else if (e2 === 'odev-ogr') { D.odevOgr = D.odevOgr === v ? null : v; ciz(); }
     else if (e2 === 'odev-yeni') { var of = document.getElementById('odevf'); of.hidden = !of.hidden; if (!of.hidden) odevFormKur(); }
     else if (e2 === 'odev-kaldir') { if (!confirm('Ödev kaldırılsın mı? Öğrencilerin ekranından da kalkar.')) return; rpc('odev_kaldir', { p_belirtec: oturum(), p_odev: v }).then(yukle).catch(function () { alert('Sunucuya ulaşılamadı.'); }); }
     else if (e2 === 'sinif-sil') { if (!confirm('Sınıf ve bütün öğrenci kayıtları silinsin mi? Bu geri alınamaz.')) return; rpc('sinif_sil', { p_belirtec: oturum(), p_sinif: v }).then(yukle).catch(function () { alert('Sunucuya ulaşılamadı.'); }); }

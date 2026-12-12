@@ -1470,7 +1470,7 @@
      çocuğun öğretmenin tanıyacağı adını yazıp onay verir. Öğretmen çocuğun adını ve öğrenme özetini (E.sinifOzet:
      konu ustalıkları, haftalık süre, yanılgı kimlikleri) görür; soru metni, cevaplar, veli bilgisi gitmez.
      st.sinif = {cihaz, gizli, uyelik:[{sinif, sinif_ad, ogretmen}], gonderildi}; kardeş başına ayrı, bulut yedeğine girmez. */
-  const SINIF_RIZA = 'sinif-v1';
+  const SINIF_RIZA = 'sinif-v2';  // v2 (12.12.2026): ödevde zorlanılan soruların metni de gider
   const sinifKimlik = () => { if (!A.st.sinif || !A.st.sinif.cihaz) A.st.sinif = { cihaz: epostaRastgele(18), gizli: epostaRastgele(24), uyelik: [] }; return A.st.sinif; };
   const sinifVar = () => !!(A.st.sinif && A.st.sinif.uyelik && A.st.sinif.uyelik.length);
   let sinifYolda = false;
@@ -1488,11 +1488,11 @@
     rpc('sinif_uyeliklerim', { p_cihaz: s.cihaz, p_gizli: s.gizli }).then(r => {
       if (!r || !r.ok || !Array.isArray(r.uyelikler)) return;
       const once = JSON.stringify(s.uyelik || []);
-      s.uyelik = r.uyelikler.slice(0, 5).map(u => ({ sinif: String(u.sinif || ''), sinif_ad: String(u.sinif_ad || '').slice(0, 40), ogretmen: String(u.ogretmen || '').slice(0, 60),
+      s.uyelik = r.uyelikler.slice(0, 5).map(u => ({ sinif: String(u.sinif || ''), sinif_ad: String(u.sinif_ad || '').slice(0, 40), ogretmen: String(u.ogretmen || '').slice(0, 60), riza: String(u.riza || ''),
         odevler: (Array.isArray(u.odevler) ? u.odevler : []).slice(0, 10).map(odevTemiz).filter(o => o.id && o.beceriler.length) }));
       // eski ödevlerin sayaçları atılır
       const gecerli = new Set(); s.uyelik.forEach(u => u.odevler.forEach(o => gecerli.add(o.id)));
-      if (s.ilerleme) Object.keys(s.ilerleme).forEach(k => { if (!gecerli.has(k)) delete s.ilerleme[k]; });
+      ['ilerleme', 'detay'].forEach(a => { if (s[a]) Object.keys(s[a]).forEach(k => { if (!gecerli.has(k)) delete s[a][k]; }); });
       if (JSON.stringify(s.uyelik) !== once) { E.save(A.st); if (A.view === 'home' && ((A.tab === 'veli' && A.veliAcik) || A.tab === 'yol')) render(); }
     }).catch(() => { });
   }
@@ -1534,7 +1534,7 @@
       ${V.pin ? `<div class="veli-onay-kutu"><b>👨‍👩‍👧 Velinin onayı</b><p class="sm muted" style="margin:4px 0 8px">Öğretmen senin adını, konulardaki ilerlemeni ve zorlandığın yerleri görecek. Bu yüzden velinin onay vermesi gerekiyor. Telefonu velinize verin.</p>
         <label class="aile-onay"><input type="checkbox" id="f-sinif-onay"> <span class="sm">Velisi olarak, çocuğumun adının ve öğrenme özetinin bu sınıfın öğretmeniyle paylaşılmasına onay veriyorum.</span></label>
         <div class="field"><label for="f-sinif-pin">Veli şifresi</label><input id="f-sinif-pin" class="pin-gizli" inputmode="numeric" maxlength="4" autocomplete="off"></div>
-        <details class="aile-detay"><summary class="sm"><b>Öğretmen neyi görür?</b></summary><p class="sm muted" style="margin:6px 0 0">Yazılan ad, konulara göre ustalık, haftalık çalışma süresi ve XP, ilk denemede doğruluk, ödev ilerlemesi, sık düşülen kavram yanılgıları ve ön bilgi eksikleri. Soruların metni, verilen cevaplar, veli bilgileri ve aile kodu gitmez. Sınıftan ayrılınca ya da öğretmen sınıfı silince kayıt silinir. Ayrıntılar <a href="gizlilik/" target="_blank" rel="noopener">gizlilik politikasında</a>.</p></details></div>
+        <details class="aile-detay"><summary class="sm"><b>Öğretmen neyi görür?</b></summary><p class="sm muted" style="margin:6px 0 0">Yazılan ad, konulara göre ustalık, haftalık çalışma süresi ve XP, ilk denemede doğruluk, sık düşülen kavram yanılgıları, ön bilgi eksikleri; ödevlerde konu konu sonuç, süre ve çözümü görülen birkaç sorunun metni (uygulamanın ürettiği soru). Verilen cevaplar, veli bilgileri ve aile kodu gitmez. Sınıftan ayrılınca ya da öğretmen sınıfı silince kayıt silinir. Ayrıntılar <a href="gizlilik/" target="_blank" rel="noopener">gizlilik politikasında</a>.</p></details></div>
         <button class="btn" style="margin-top:10px;width:100%" data-act="sinif-katil" data-v="harita">Sınıfa katıl</button>`
       : `<div class="veli-onay-kutu"><b>👨‍👩‍👧 Önce velinin şifresi gerekli</b><p class="sm muted" style="margin:4px 0 8px">Sınıfa katılmak için velinin onay vermesi gerekiyor. Velinden <b>Veli</b> bölümünde bir şifre kurmasını iste, sonra buraya birlikte dönün.</p><button class="btn ghost" data-act="sinif-veliye">Veli bölümüne git</button></div>`}</div>`;
     const siniflar = u.map(x => { const od = L.filter(o => o.sinif_ad === x.sinif_ad && o.ogretmen === x.ogretmen);
@@ -1556,10 +1556,13 @@
     const liste = u.map(x => `<div class="row" style="gap:8px;align-items:center;margin:6px 0"><span class="grow sm">🏫 <b>${esc(x.sinif_ad)}</b> · ${esc(x.ogretmen)}</span><button class="btn ghost small" data-act="sinif-ayril" data-v="${esc(x.sinif)}">Ayrıl</button></div>`).join('');
     const form = `<div class="field"><label for="f-sinif-kod">Öğretmenin verdiği sınıf kodu</label><input id="f-sinif-kod" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8" placeholder="ÖR. K7M2QX" value="${esc(A.sinifTaslak ? A.sinifTaslak.kod : '')}"></div>
       <div class="field"><label for="f-sinif-ad">Öğretmenin göreceği ad</label><input id="f-sinif-ad" autocomplete="off" maxlength="30" value="${esc(A.sinifTaslak ? A.sinifTaslak.ad : (p.name || ''))}"></div>
-      <details class="aile-detay"><summary class="sm"><b>Öğretmen neyi görür?</b></summary><p class="sm muted" style="margin:6px 0 0">Yazdığınız ad, konulara göre ustalık, bu haftaki çalışma süresi ve XP, ilk denemede doğruluk, öğretmenin verdiği ödevlerde çözülen soru sayısı, sık düştüğü kavram yanılgıları ve ön bilgi eksikleri. Soruların metni, verdiği cevaplar, veli bilgileriniz ve aile kodunuz gitmez. Sınıftan ayrıldığınızda ya da öğretmen sınıfı sildiğinde kayıt silinir; 13 ay kullanılmayan kayıt kendiliğinden silinir. Ayrıntılar <a href="gizlilik/" target="_blank" rel="noopener">gizlilik politikasında</a>.</p></details>
+      <details class="aile-detay"><summary class="sm"><b>Öğretmen neyi görür?</b></summary><p class="sm muted" style="margin:6px 0 0">Yazdığınız ad, konulara göre ustalık, bu haftaki çalışma süresi ve XP, ilk denemede doğruluk, öğretmenin verdiği ödevlerde konu konu sonuç, süre, düştüğü yanılgılar ve çözümünü gördüğü birkaç sorunun metni (uygulamanın ürettiği soru; çocuğun verdiği cevap gitmez), sık düştüğü kavram yanılgıları ve ön bilgi eksikleri. Verdiği cevaplar, veli bilgileriniz ve aile kodunuz gitmez. Sınıftan ayrıldığınızda ya da öğretmen sınıfı sildiğinde kayıt silinir; 13 ay kullanılmayan kayıt kendiliğinden silinir. Ayrıntılar <a href="gizlilik/" target="_blank" rel="noopener">gizlilik politikasında</a>.</p></details>
       <label class="aile-onay"><input type="checkbox" id="f-sinif-onay"> <span class="sm">Velisi olarak, çocuğumun adının ve öğrenme özetinin bu sınıfın öğretmeniyle paylaşılmasına onay veriyorum.</span></label>
       <button class="btn grow" style="margin-top:8px" data-act="sinif-katil">Sınıfa katıl</button>`;
-    return `<div class="card" style="margin-top:12px"><b>🏫 Öğretmenin sınıfı</b>
+    const eski = u.some(x => x.riza && x.riza !== SINIF_RIZA);
+    const yenile = eski ? `<div class="veli-onay-kutu" style="margin:8px 0"><b>Onayınızı güncelleyin</b><p class="sm muted" style="margin:4px 0 8px">Öğretmen artık ödevlerde çocuğunuzun konu konu sonucunu, süresini, düştüğü yanılgıları ve çözümünü gördüğü birkaç sorunun metnini de görebilir (çocuğun verdiği cevap gitmez). Onay vermezseniz öğretmen yalnız eskisi gibi özeti görür.</p>
+      <label class="aile-onay"><input type="checkbox" id="f-sinif-onay2"> <span class="sm">Velisi olarak, ödev ayrıntılarının da öğretmenle paylaşılmasına onay veriyorum.</span></label><button class="btn small" style="margin-top:6px" data-act="sinif-riza">Onayı güncelle</button></div>` : '';
+    return `<div class="card" style="margin-top:12px"><b>🏫 Öğretmenin sınıfı</b>${yenile}
       <p class="muted sm" style="margin:6px 0 8px">${u.length ? 'Öğretmen, çocuğunuzun konu ilerlemesini ve zorlandığı yerleri sınıf panelinde görüyor.' : 'Öğretmeniniz Matematik Yolu sınıf paneli kullanıyorsa size bir sınıf kodu verir. Kodu girince öğretmen çocuğunuzun nerede zorlandığını görür ve derste ona göre destek olur.'}</p>
       ${liste}${u.length && !A.sinifEkle ? '<button class="btn ghost small" data-act="sinif-ekle">+ Başka sınıf kodu gir</button>' : form}</div>`;
   }
@@ -2560,6 +2563,9 @@
       case 'eposta-yenile': epostaBak(); toast('Bakılıyor…'); setTimeout(() => { const e = A.st.eposta; if (e && e.durum === 'onayli') { toast('✓ Onaylandı! Raporlar her pazar gelecek.'); epostaRaporYukle(true); } else if (e && e.durum === 'bekliyor') toast('Henüz onaylanmamış. E-postadaki bağlantıya dokunun.'); }, 1800); break;
       case 'eposta-degis': A.epostaDegis = true; render(); break;
       case 'sinif-ekle': A.sinifEkle = true; if (A.modal && A.modal.includes('sinif-modal')) A.modal = sinifModal(); render(); break;
+      case 'sinif-riza': { const s = A.st.sinif; if (!s) break; if (!(document.getElementById('f-sinif-onay2') || {}).checked) { toast('Onay kutusunu işaretleyin.'); break; }
+        rpc('sinif_riza_guncelle', { p_cihaz: s.cihaz, p_gizli: s.gizli, p_riza: SINIF_RIZA }).then(r => { if (r && r.ok) { (s.uyelik || []).forEach(x => { x.riza = SINIF_RIZA; }); E.save(A.st); render(); toast('✓ Onay güncellendi'); sinifOzetGonder(true); } else toast('Şu an güncellenemedi. Biraz sonra tekrar deneyin.'); })
+          .catch(() => toast('İnternete bağlanılamadı.')); break; }
       case 'sinif-ac': A.sinifEkle = false; A.modal = sinifModal(); sfx.tap(); render(); sinifUyelikBak(); break;
       case 'sinif-veliye': A.modal = null; A.tab = 'veli'; render(); window.scrollTo(0, 0); break;
       case 'odev-calis': { const o = sinifOdevler().find(x => x.id === v); if (!o) break; startSession('lesson', odevKonu(o), null, { odev: o.beceriler.slice() }); break; }
@@ -2577,7 +2583,7 @@
         const s = sinifKimlik();
         rpc('sinif_katil', { p_kod: k, p_cihaz: s.cihaz, p_gizli: s.gizli, p_ad: ad, p_riza: SINIF_RIZA }).then(r => {
           if (r && r.ok) {
-            s.uyelik = (s.uyelik || []).filter(x => x.sinif !== r.sinif).concat([{ sinif: String(r.sinif), sinif_ad: String(r.sinif_ad || '').slice(0, 40), ogretmen: String(r.ogretmen || '').slice(0, 60) }]);
+            s.uyelik = (s.uyelik || []).filter(x => x.sinif !== r.sinif).concat([{ sinif: String(r.sinif), sinif_ad: String(r.sinif_ad || '').slice(0, 40), ogretmen: String(r.ogretmen || '').slice(0, 60), riza: SINIF_RIZA, odevler: [] }]);
             A.sinifTaslak = null; A.sinifEkle = false; if (A.modal && v === 'harita') A.modal = sinifModal(); E.save(A.st); render(); toast('✓ Sınıfa katıldın: ' + String(r.sinif_ad || '')); sinifOzetGonder(true); setTimeout(sinifUyelikBak, 800); return;
           }
           const H = { kod: 'Bu kodla bir sınıf bulunamadı. Öğretmeninize kodu yeniden sorun.', dolu: 'Bu sınıf dolu (en çok 60 öğrenci).', cok: 'Bir çocuk en çok 5 sınıfa katılabilir.', sinir: 'Bugün çok fazla deneme yapıldı. Yarın yeniden deneyin.', ad: 'Adı yazın.' };

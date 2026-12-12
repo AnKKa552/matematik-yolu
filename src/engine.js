@@ -198,7 +198,13 @@
      Yok: hız yarışı, seviye belirleme, sınav, hazır mıyız (ölçme anları); eşleştirme; iki şıklı sorular (ikinci denemede cevap belli olur). */
   E.ikinciSansUygun = (ses, q) => !['speed', 'placement', 'exam', 'hazir', 'olcme'].includes(ses.mode) && q.type !== 'match' && q.type !== 'tf' && !(q.options && q.type !== 'input' && !['kes', 'olc', 'graf'].includes(q.type) && q.options.length < 3);
   // İlk denemedeki yanılgı da veridir: deftere yazılır (ustalık hesabı son denemede yapılır)
+  // Öğretmen ödevi ayrıntısı (12.12.2026): ödev konularındaki sorularda düşülen yanılgılar ve zorlanılan sorular
+  const odevlerOf = (st, sk) => { const L = []; ((st.sinif && st.sinif.uyelik) || []).forEach(u => (u.odevler || []).forEach(o => { if ((o.beceriler || []).includes(sk)) L.push(o); })); return L; };
+  const odevDetay = (st, id) => { const D = st.sinif.detay || (st.sinif.detay = {}); return D[id] || (D[id] = { b: {}, y: {}, ms: 0, z: [] }); };
+  E.duzMetin = (h) => String(h || '').replace(/<span class="fr"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span>/g, ' $1/$2 ').replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
   E.yanilgiNotu = (st, q, mis) => {
+    if (mis && q && q.skill && !q.atolye) odevlerOf(st, q.skill).forEach(o => { const d = odevDetay(st, o.id); d.y[mis] = (d.y[mis] || 0) + 1; q._odevMis = q._odevMis || mis; });
     if (!mis) return; const now = Date.now();
     const m = st.mis[mis] || (st.mis[mis] = { n: 0, fixed: 0, skill: q.skill, last: 0 }); m.n++; m.last = now; m.skill = q.skill;
     m.q = (m.q || []).filter(u => u !== q.uid).concat(q.uid || String(now)).slice(-10); // farklı sorular: tek gözlem 'olası güçlük', 2+ farklı soruda 'yanılgı'
@@ -238,7 +244,9 @@
     // oturum
     // Öğretmen ödevi (12.12.2026): ödevdeki konularda çözülen soru ve ilk denemede doğru sayısı (sınıf özetinde "od")
     if (st.sinif && st.sinif.uyelik && !['placement', 'olcme'].includes(ses.mode)) st.sinif.uyelik.forEach(u => (u.odevler || []).forEach(o => {
-      if (!(o.beceriler || []).includes(q.skill)) return; const P = st.sinif.ilerleme || (st.sinif.ilerleme = {}), a = P[o.id] || (P[o.id] = [0, 0]); a[0]++; if (kanit === 'ilk') a[1]++; }));
+      if (!(o.beceriler || []).includes(q.skill)) return; const P = st.sinif.ilerleme || (st.sinif.ilerleme = {}), a = P[o.id] || (P[o.id] = [0, 0]); a[0]++; if (kanit === 'ilk') a[1]++;
+      const d = odevDetay(st, o.id), b = d.b[q.skill] || (d.b[q.skill] = [0, 0, 0, 0]); b[0]++; b[kanit === 'ilk' ? 1 : kanit === 'ipucu' ? 2 : 3]++; d.ms += Math.max(0, Math.min(+ms || 0, 300000));
+      if (kanit === 'cozum') { const t = E.duzMetin(q.prompt).slice(0, 140); if (t) { d.z = d.z.filter(x => x[0] !== t); d.z.unshift([t, q._odevMis || res.mis || null, q.skill]); d.z = d.z.slice(0, 5); } } }));
     ses.answered.push({ kanit, skill: q.skill, ok: res.ok, mis: res.mis, ms, rescue: !!q.rescue, level: q.level, type: q.type, hint: !!hinted, partial: !!res.partial });
     let gain = 0;
     if (res.ok && res.partial) { ses.correct++; gain = 5; }
@@ -474,6 +482,12 @@
   // Öğretmen ödevleri: {ödev kimliği: [çözülen soru, ilk denemede doğru]} (yalnız şu an geçerli ödevler)
   E.odevIlerleme = (st) => { const P = (st.sinif && st.sinif.ilerleme) || {}, o = {};
     ((st.sinif && st.sinif.uyelik) || []).forEach(u => (u.odevler || []).forEach(d => { o[d.id] = P[d.id] || [0, 0]; })); return o; };
+  // Ödev ayrıntısı özeti: {ödev: {b: {konu: [soru, ilk, ipucu, çözüm]}, y: [[yanılgı, kez]], ms, z: [[soru metni, yanılgı, konu]]}}; boyut 9 KB'ı geçmesin
+  E.odevAyrinti = (st) => { const D = (st.sinif && st.sinif.detay) || {}, o = {};
+    ((st.sinif && st.sinif.uyelik) || []).forEach(u => (u.odevler || []).forEach(od => { const d = D[od.id]; if (!d) return;
+      o[od.id] = { b: d.b, y: Object.entries(d.y).sort((a, b) => b[1] - a[1]).slice(0, 6), ms: Math.round(d.ms / 1000), z: d.z.slice(0, 3) }; }));
+    for (let k = 3; k >= 0 && JSON.stringify(o).length > 7000; k--) Object.values(o).forEach(x => { x.z = x.z.slice(0, k); x.y = x.y.slice(0, Math.max(2, k + 2)); });
+    return o; };
   E.sinifOzet = (st, now = Date.now()) => {
     const fp = E.fingerprint(st), wk = now - 7 * DAY, ses = st.sessions.filter(s => s.at >= wk);
     const b = {}; SKILLS.forEach(s => { const k = st.skills[s.id]; if (k && k.n > 0) b[s.id] = [Math.round(E.eff(k) * 100), k.n]; });
@@ -481,14 +495,14 @@
     const p = {}; fp.problem.asamalar.forEach(a => { if (a.n) p[a.k] = [Math.round(a.acc * 100), a.n]; });
     const son = st.sessions.reduce((m, s) => Math.max(m, s.at || 0), 0);
     return {
-      v: 2, xp: ses.reduce((a, s) => a + s.xp, 0), dk: Math.round(ses.reduce((a, s) => a + s.ms, 0) / 60000), gun: new Set(ses.map(s => today(s.at))).size,
+      v: 3, xp: ses.reduce((a, s) => a + s.xp, 0), dk: Math.round(ses.reduce((a, s) => a + s.ms, 0) / 60000), gun: new Set(ses.map(s => today(s.at))).size,
       ders: ses.length, seri: st.streak || 0, son: son ? today(son) : null, toplamXp: st.xp || 0,
       k: kn ? [K.ilk, K.ipucu, K.cozum] : null, b,
       y: fp.misList.filter(m => m.active && m.kesin).slice(0, 6).map(m => [m.id, m.n - m.fixed]),
       o: fp.misList.filter(m => m.active && !m.kesin).slice(0, 4).map(m => m.id),
       d: fp.misList.filter(m => !m.active && m.n > 0).slice(0, 4).map(m => m.id),
       t: E.temelEksikler(st, now).slice(0, 3).map(x => [x.sk, x.pre]), p,
-      od: E.odevIlerleme(st)
+      od: E.odevIlerleme(st), oa: E.odevAyrinti(st)
     };
   };
   E.parentReport = (st) => {
