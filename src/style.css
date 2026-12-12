@@ -446,13 +446,15 @@ pre.report{white-space:pre-wrap;font-family:inherit;font-size:15px;font-weight:6
 .gr-tablo th{background:color-mix(in srgb,var(--brand) 10%,var(--surface));font-size:12px}
 
 /* Parmakla kesir (type 'kes') */
-.kes{display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px 0 4px}
-.kes-svg{width:100%;max-width:340px;height:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.kes-svg.pie{max-width:230px}
+.kes{display:flex;flex-direction:column;align-items:center;gap:16px;margin:14px 0 6px;width:100%;align-self:stretch}
+.kes-svg{display:block;width:100%;max-width:520px;height:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.kes-svg.pie{width:min(100%,340px)}
+.kes-svg.kbar{max-width:100%}
+.kes-svg.kbar .kd{stroke-width:3}
 .kes-svg .kd{fill:var(--surface);stroke:var(--brand);stroke-width:2.5;cursor:pointer;transition:fill .15s}
 .kes-svg .kd.on{fill:var(--pink,#FF5FA2)}
 .kes-svg .kd:active{opacity:.8}
-.kes-not{font-weight:800;color:var(--muted);min-height:28px;display:flex;align-items:center;gap:6px}
+.kes-not{font-weight:800;font-size:18px;color:var(--muted);min-height:32px;display:flex;align-items:center;gap:6px}
 .kes-fr{font-size:20px;color:var(--ink)}
 .kes-adim{display:flex;align-items:center;gap:14px}
 .kes-adim .btn{width:52px;height:52px;min-height:52px;padding:0;font-size:26px;flex:none}
@@ -1365,8 +1367,8 @@ html:has(#app.genis .vt){scroll-behavior:smooth}  /* yalnız tanıtım sayfasın
 }
 @media (min-width:820px){
   #app.ders-genis .olc-svg{max-width:480px}
-  #app.ders-genis .kes-svg{max-width:440px}
-  #app.ders-genis .kes-svg.pie{max-width:320px}
+  #app.ders-genis .kes-svg{max-width:560px}
+  #app.ders-genis .kes-svg.pie{width:min(100%,380px)}
   #app.ders-genis .gr-svg{max-width:500px} #app.ders-genis .gr-tablo{max-width:500px;font-size:16px}
 }
 .visbox.kural-sekil{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}.visbox.kural-sekil svg{max-height:150px;width:auto;max-width:48%;height:auto}
